@@ -31,6 +31,7 @@ export function readRule({policy,kind}) {
   if(!policy.trim()) return unresolved('Paste the published requirement first.');
   const sentences=policy.trim().split(/(?<!\d)\.|\.(?!\d)|[!?\n;]/).map(s=>s.trim()).filter(Boolean);
   const related=sentences.filter(s=>subject.test(s) && /\d/.test(s));
+  if(/\b(?:unless|exempt|except|or equivalent|waiver|waived)\b/i.test(policy)) return unresolved('Exceptions need human review. Isolate one unconditional rule.');
   const candidates=related.filter(s=>classify(s)>=0.55 &&
     !/prefer|recommended|typically|usually|average|median|encouraged|optional|not required|no minimum|no maximum|desirable|last year|example/i.test(s));
   if(!candidates.length) return unresolved(age?'Give an age range, e.g. “Applicants must be aged 18 to 30.”':'Include one required GPA, e.g. “Minimum CGPA of 3.50 on a 5.00 scale.”');
@@ -61,6 +62,7 @@ export function readRule({policy,kind}) {
       return unresolved('Include the minimum and scale together, e.g. “Minimum GPA of 3.50 out of 5.00.”');
     if(/(?:one|three|[134]) decimal|round (?:up|down)|whole numbers/i.test(policy))
       return unresolved('The grade checker models hundredths only. Check the requested precision.');
+    if(!/\b(?:minimum|at least|required|greater than|more than|higher than|over|above|no less than|or higher|or better)\b|>=?|≥/.test(line)) return unresolved('Check the comparison. Use “at least” or “above” for a grade threshold.');
     lo=nums[0]+Number(exclusive); hi=nums[1];
   }
   if(lo>hi) return unresolved('The minimum exceeds the upper limit. Check the source wording.');
@@ -111,10 +113,26 @@ export function testField(settings,values) {
 
 export function simulate(d,rule) {
   const values=cohort(rule,d.mark);
-  const before=testField(d,values);
-  const proposed={min:display(rule.lo/rule.unit,d.kind),max:display(rule.hi/rule.unit,d.kind),step:String(1/rule.unit)};
-  const after=testField(proposed,values);
-  return {before,after,proposed};
+  const {lo,hi,unit,kind}=rule;
+  const permitted=Array.from({length:hi-lo+1},(_,i)=>display((lo+i)/unit,kind));
+  const controls=[lo-1,hi+1].map(v=>display(v/unit,kind));
+  const proposed={min:display(lo/unit,kind),max:display(hi/unit,kind),step:String(1/unit)};
+  const full=testField(d,permitted);
+  const rerun=testField(proposed,permitted);
+  const guards=testField(proposed,controls);
+  // Guarantee each outcome present in the complete sweep appears in
+  // the display, even if a single exceptional value fell between samples.
+  const getIndex=value=>Math.round(Number(value)*unit)-lo;
+  for(const state of [true,false]){
+    const example=full.find(item=>item.pass===state);
+    if(example&&!values.some(v=>full[getIndex(v)].pass===state)){
+      const i=values.findIndex((v,k)=>k>0&&k<values.length-1&&+v!==+d.mark);
+      if(i>0){values[i]=example.value;values.sort((a,b)=>Number(a)-Number(b))}
+    }
+  }
+  const before=values.map(value=>full[getIndex(value)]);
+  const after=values.map(value=>rerun[getIndex(value)]);
+  return {before,after,proposed,full,rerun,guards};
 }
 
 export function describe(item,settings) {
@@ -132,6 +150,21 @@ export function parseTag(raw) {
   if(!/^<input\s+[^<>]*>$/i.test(tag)) return null;
   const pairs=Array.from(tag.matchAll(/\s([a-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s/>]+))/gi));
   const attrs=Object.fromEntries(pairs.map(([,k,a,b,c])=>[k.toLowerCase(),a??b??c]));
+  for (const k of ['min','max','step']) if(attrs[k]?.startsWith('.')) attrs[k]='0'+attrs[k]
   if(attrs.type?.toLowerCase()!=='number'||!digits(attrs.min)||!digits(attrs.max)||!digits(attrs.step??'1')) return null;
   return {min:attrs.min,max:attrs.max,step:attrs.step??'1'};
+}
+
+// An error message reveals a partial constraint. Do not guess the others.
+export function parseMessage(text){
+  const msg=text.trim().toLowerCase();
+  if(!msg||msg.length>500||/\d,\d|[-−]\d/.test(msg))return null;
+  const m=msg.match(/(?:less than or equal to|cannot exceed|must not exceed|no more than|at most|maximum(?: allowed)?(?: value| cgpa| gpa| age)?(?: is| of)?|<=|≤)[:\s]*(\d+(?:\.\d+)?)/)
+  const n=msg.match(/(?:greater than or equal to|no less than|at least|minimum(?: allowed)?(?: value| cgpa| gpa| age)?(?: is| of)?|>=|≥)[:\s]*(\d+(?:\.\d+)?)/)
+  if((m||n)&&(!m||digits(m[1]))&&(!n||digits(n[1]))&&
+    (msg.match(/\d+(?:\.\d+)?/g)||[]).length===Number(!!m)+Number(!!n))
+    return {...(n?{min:n[1]}:{}),...(m?{max:m[1]}:{})}
+  const range=msg.match(/(?:must be|should be|allowed range is) between (\d+(?:\.\d+)?) and (\d+(?:\.\d+)?)/)
+  if(range&&digits(range[1])&&digits(range[2]))return {min:range[1],max:range[2]}
+  return null
 }
