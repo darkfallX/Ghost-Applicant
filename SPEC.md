@@ -5,7 +5,7 @@ A student can meet the published threshold and still be blocked by a form. Give 
 ## V1
 1. Load an explicitly fictional example or paste an English rule and enter the form's min, max and increment. Accept CGPA/GPA and whole-year age ranges. Let the user include a specific value.
 2. A local classifier identifies binding clauses. Surface the interpreted bounds and quote the source. Hold ambiguous inputs for review.
-3. Use the browser's own validity check on a detached numeric field. Show up to 50 synthetic values spread across the permitted range, including the personal example. Let the user inspect results and a proposed correction, then rerun the same cases locally.
+3. Use the browser's own validity check on a detached numeric field. Test every value in hundredths or whole years. Show up to 50 synthetic values spread across the permitted range, including the personal example. Check both outside boundaries against the repair. Let the user inspect results and a proposed correction, then rerun the same cases locally.
 4. Export evidence, including the original settings, both outcomes when available and a message for the provider. Only persist a report after an explicit save. Allow deletion.
 5. The core demo works offline. No accounts, live applications, grade conversions or awards. No inference about actual students or institutional behavior.
 
