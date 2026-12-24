@@ -3,7 +3,8 @@ from playwright.sync_api import sync_playwright
 import sys, re
 url=Path('dist/index.html').absolute().as_uri()
 if 'dev' in sys.argv: url='http://127.0.0.1:5186/'
-out=Path('work')
+out=Path('test-results')
+out.mkdir(exist_ok=True)
 with sync_playwright() as pw:
  with pw.chromium.launch(channel='chrome') as b:
   errors=[]
