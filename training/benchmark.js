@@ -10,7 +10,10 @@ for (const [kind, policy, lo, hi] of scenarios) {
   } else if (lo === result.lo && hi === result.hi && result.quote && policy.includes(result.quote)) {
     summary.exact++
   } else summary.unsafe++
-  if (process.argv.includes('--details') && (result.problem ? lo !== undefined : lo !== result.lo || hi !== result.hi))
+  if (
+    process.argv.includes('--details') &&
+    (result.problem ? lo !== undefined : lo !== result.lo || hi !== result.hi)
+  )
     console.log(policy, result.problem || [result.lo, result.hi])
 }
 console.log(JSON.stringify({ ...summary, correct: summary.exact + summary.reviewed }))

@@ -87,93 +87,75 @@ const digits = (v) => /^\d{1,3}(?:\.\d{1,2})?$/.test(v)
 export const display = (n, kind) => (kind === 'age' ? String(n) : n.toFixed(2))
 export const fieldName = (d) => (d.kind === 'age' ? 'Age' : /\bcgpa\b/i.test(d.policy) ? 'CGPA' : 'GPA')
 
+import { gradeBounds, ageBounds } from './bounds.js'
+export const modelInfo = { version: model.version, samples: model.samples, threshold: 0.55 }
+const background =
+  /\b(?:prefer\w*|recommended|typically|usually|average|median|encouraged|optional|not (?:required|mandatory|compulsory)|no (?:minimum|maximum)|desirable|last year|formerly|historically|previous\w*|example|aim for|target|often|advantage|were|had|suggested)\b/i
+
 export function readRule({ policy, kind }) {
   const age = kind === 'age'
   const subject = age
     ? /\b(?:age|aged|ages|older|younger|years? old|years? of age|must be (?:over|under|at least|between))\b/i
-    : /\bc?gpa\b/i
+    : /\b(?:c?gpa|grade point average)\b/i
   if (!policy.trim()) return unresolved('Paste the published requirement first.')
-  const sentences = policy
+  if (
+    /\b(?:unless|exempt\w*|except\w*|equivalent|waiver\w*|waived|either|if|depending|streams?|otherwise|alternative\w*|different limits|not eligible|ineligible)\b/i.test(
+      policy,
+    )
+  )
+    return unresolved('Exceptions need human review. Isolate one unconditional rule.')
+  const related = policy
     .trim()
     .split(/(?<!\d)\.|\.(?!\d)|[!?\n;]/)
     .map((s) => s.trim())
-    .filter(Boolean)
-  const related = sentences.filter((s) => subject.test(s) && /\d/.test(s))
-  if (/\b(?:unless|exempt|except|or equivalent|waiver|waived)\b/i.test(policy))
-    return unresolved('Exceptions need human review. Isolate one unconditional rule.')
-  const candidates = related.filter(
-    (s) =>
-      classify(s) >= 0.55 &&
-      !/prefer|recommended|typically|usually|average|median|encouraged|optional|not required|no minimum|no maximum|desirable|last year|example/i.test(
-        s,
-      ),
-  )
-  if (!candidates.length)
-    return unresolved(
-      age
-        ? 'Give an age range, e.g. “Applicants must be aged 18 to 30.”'
-        : 'Include one required GPA, e.g. “Minimum CGPA of 3.50 on a 5.00 scale.”',
-    )
-  if (candidates.length !== 1)
+    .filter((s) => subject.test(s) && /\d/.test(s))
+    .map((text) => ({
+      text,
+      score: classify(text),
+      context: background.test(text.replace(/grade point average/gi, 'gpa')),
+    }))
+  const possible = related.filter((item) => !item.context)
+  if (possible.length > 1)
     return unresolved('Multiple rules found. Isolate one requirement to test at a time.')
-  const quote = candidates[0]
+  if (!possible.length || possible[0].score < modelInfo.threshold)
+    return unresolved(
+      related.length
+        ? 'Could not confirm a requirement. Check for a preference, example or statistic and isolate the binding rule.'
+        : age
+          ? 'Give an age range, e.g. “Applicants must be aged 18 to 30.”'
+          : 'Include one required GPA, e.g. “Minimum CGPA of 3.50 on a 5.00 scale.”',
+    )
+  const { text: quote, score } = possible[0]
+  const line = quote
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/(\d)\s*[–—-]\s*(?=\d)/g, '$1 to ')
   if (
-    /\b(?:unless|except|either|exempt|not eligible|waived|equivalent|if)\b|\bor\s+\d|\d,\d|%/i.test(
-      quote,
+    /\bor\b(?! (?:higher|more|better|above)\b)|\d,\d|[%#]|(?:[-+−]|\s\.)\s*\d|\bnot\b(?! (?:less than|lower than|older than|over|more than|exceeding))|\b(?:cannot|mustn't|may not|exactly|without)\b/.test(
+      line,
     )
   )
     return unresolved('This condition needs human review. Isolate one numeric rule without exceptions.')
-  const line = quote.toLowerCase().replace(/(\d)\s*[–—-]\s*(?=\d)/g, '$1 to ')
+  if (!age && /(?:one|three|[134]) decimal|round (?:up|down)|whole numbers/i.test(policy))
+    return unresolved('The grade checker models hundredths only. Check the requested precision.')
   const values = line.match(/\d+(?:\.\d+)?/g) || []
   const unit = age ? 1 : 100
   if (values.some((v) => !digits(v) || (age && v.includes('.'))))
     return unresolved('Use whole years or grades with up to two decimal places.')
   const nums = values.map((v) => Math.round(Number(v) * unit))
-  const exclusive =
-    /\b(?:more than|higher than|greater than|older than|above|over|exceeds?)\s+(?:a\s+)?\d|>\s*\d/.test(
-      line.replace(/(?:not |no )older than/g, ''),
-    )
-  let lo, hi
-  if (age) {
-    if (nums.length !== 2 || !/\b(?:and|to|through)\b/.test(line))
-      return unresolved(
-        'Include both age limits in one sentence, for example “Applicants must be aged 18 to 30.”',
-      )
-    if (/\b(?:under|below|younger than|less than)\s*\d/.test(line.split(values[0]).slice(1).join(' '))) {
-      hi = nums[1] - 1
-    } else hi = nums[1]
-    lo = nums[0] + Number(exclusive)
-    if (hi > 120 || /\d\s+and\s+(?:above|over)\b/.test(line))
-      return unresolved('Check the age range and use whole years.')
-  } else {
-    if (/\b(?:less than|below|maximum gpa|maximum cgpa|under)\b/.test(line.replace(/no less than/g, '')))
-      return unresolved('Use a minimum grade and its scale. This comparison needs review.')
-    const scale = line.match(
-      /(?:out of|\/|on (?:a |the )?)(\s*\d+(?:\.\d+)?)\s*(?:[- ]?point\s*)?(?:scale)?/,
-    )
-    if (
-      !scale ||
-      nums.length !== 2 ||
-      nums[1] !== Math.round(Number(scale[1]) * unit) ||
-      nums[1] > 1000 ||
-      nums[1] <= 0
-    )
-      return unresolved(
-        'Include the minimum and scale together, e.g. “Minimum GPA of 3.50 out of 5.00.”',
-      )
-    if (/(?:one|three|[134]) decimal|round (?:up|down)|whole numbers/i.test(policy))
-      return unresolved('The grade checker models hundredths only. Check the requested precision.')
-    if (
-      !/\b(?:minimum|at least|required|greater than|more than|higher than|over|above|no less than|or higher|or better)\b|>=?|≥/.test(
-        line,
-      )
-    )
-      return unresolved('Check the comparison. Use “at least” or “above” for a grade threshold.')
-    lo = nums[0] + Number(exclusive)
-    hi = nums[1]
+  const pattern = line.replace(/\d+(?:\.\d+)?/g, '#')
+  const bounds = (age ? ageBounds : gradeBounds)(pattern, nums)
+  if (bounds.problem) return bounds
+  if (bounds.lo > bounds.hi)
+    return unresolved('The minimum exceeds the upper limit. Check the source wording.')
+  return {
+    ...bounds,
+    unit,
+    quote,
+    kind,
+    confidence: score,
+    ignored: related.filter((s) => s.context).map((s) => s.text),
   }
-  if (lo > hi) return unresolved('The minimum exceeds the upper limit. Check the source wording.')
-  return { lo, hi, unit, quote, kind, confidence: classify(quote), exclusive }
 }
 
 export function validate(d, r) {
