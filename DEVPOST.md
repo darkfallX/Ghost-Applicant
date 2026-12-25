@@ -85,8 +85,8 @@ Row 22 dropped from **`0.653`** (`v2`) to **`0.034`** (`v3`) directly in the cla
 
 ## 7. Project Demonstration Video
 
-- **2 min 17 sec narrated 1080p demo video (with English captions & transcript):** [https://ghost-applicant.vercel.app/demo.html](https://ghost-applicant.vercel.app/demo.html) · [Direct MP4](https://ghost-applicant.vercel.app/demo.mp4)
-- *(Upload `docs/demo.mp4` + `docs/demo.vtt` to YouTube Public/Unlisted and paste the YouTube URL into Devpost's official Video field before submitting.)*
+- **Watch on YouTube (2 min 17 sec, 1080p with English captions):** [https://youtu.be/6LcseM--s8s](https://youtu.be/6LcseM--s8s)
+- **Self-hosted player & transcript backup:** [https://ghost-applicant.vercel.app/demo.html](https://ghost-applicant.vercel.app/demo.html) · [Direct MP4](https://ghost-applicant.vercel.app/demo.mp4)
 
 ## Built with
 

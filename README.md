@@ -4,7 +4,7 @@ A student in Lagos earns a **4.72 CGPA out of 5.00**. The scholarship requires *
 
 ![The original field blocking the highlighted test value](docs/nigeria.png)
 
-[Launch Live App](https://ghost-applicant.vercel.app/) · [Watch the Demo Video](https://ghost-applicant.vercel.app/demo.html) · [After Fix](docs/repaired.png) · [Mobile View](docs/mobile.png) · [Adaption Eval Lab](training/ADAPTION.md)
+[Launch Live App](https://ghost-applicant.vercel.app/) · [Watch the Demo Video (YouTube)](https://youtu.be/6LcseM--s8s) · [Self-Hosted Video & Transcript](https://ghost-applicant.vercel.app/demo.html) · [After Fix](docs/repaired.png) · [Mobile View](docs/mobile.png) · [Adaption Eval Lab](training/ADAPTION.md)
 
 ## Try it (zero setup, 100% offline-capable)
 
