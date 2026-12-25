@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghost Applicant · 2-minute walkthrough</title>
+  <meta name="description" content="See how an incorrect form maximum blocks a 4.72 CGPA and how to test a repair.">
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: auto; padding: 20px clamp(16px,4vw,48px) 48px; max-width: 1200px; background: #f9faf6; color: #10382d; font: 17px/1.55 system-ui,sans-serif }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 18px }
+    h1 { font-size: clamp(21px,3vw,29px); letter-spacing: -.04em; margin: 0 }
+    h2 { font-size: 19px; margin: 1.25em 0 0 }
+    p { margin: 8px 0 20px }
+    a { color: #006047; font-weight: 650; text-underline-offset: 3px }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #008462; outline-offset: 3px }
+    video { display: block; width: 100%; aspect-ratio: 16/9; border-radius: 12px; background: #063d2f }
+    details { max-width: 720px }
+    summary { cursor:pointer; font-weight:700 }
+    small { display: block; margin-top: 22px }
+  </style>
+</head>
+<body>
+  <header><h1>Ghost Applicant</h1><a href="./">Try the checker →</a></header>
+  <main>
+    <video controls playsinline preload="metadata" aria-label="Scholarship checker walkthrough with English captions">
+      <source src="./demo.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" label="English" src="./demo.vtt">
+      <a href="./demo.mp4">Watch the MP4</a>
+    </video>
+    <p>2 min 11 sec · <a href="./demo.mp4" download>Download video</a> · <a href="https://github.com/darkfallX/Ghost-Applicant">Source code</a></p>
+    <details><summary>Read the transcript</summary>
+      <h2>0:00 · Amara’s grade</h2><p>Amara earned 4.72 out of 5. So why does a scholarship form tell her that her grade is too high? In this fictional example from Nigeria, the notice sets a minimum of 3.50. But the form stops at 4.</p>
+      <h2>0:20 · Simulating the field</h2><p>Ghost Applicant lets Amara reproduce the problem without submitting an application. Watch the ghosts. Each one represents a test value. Red means the field rejected it. Select Amara’s grade. There’s the error. It exceeds the form’s maximum.</p>
+      <h2>0:40 · Counting every grade</h2><p>The screen shows 50 examples. Behind them, the browser checks every hundredth on the published scale. 100 of the 151 permitted grades fail.</p>
+      <h2>0:53 · Testing the repair</h2><p>Now preview the fix. Change the maximum to 5 and run the same checks again. All the permitted grades pass, including Amara’s.</p>
+      <h2>1:04 · Evidence for the provider</h2><p>And look inside the report. 3.49 and 5.01 still fail. She can send the provider a reproducible test without sending a transcript.</p>
+      <h2>1:18 · Reading a rule</h2><p>How does it know which numbers matter? Look at this second notice. Last year’s average is higher than the minimum. A small language classifier separates the two. You can inspect the sentence it chose and check the range yourself.</p>
+      <h2>1:35 · Checking exceptions</h2><p>Add an exception and the checker pauses for human review.</p>
+      <h2>1:41 · A second example in Ghana</h2><p>Here’s a subtler bug in Ghana. The maximum is right, but the field only accepts tenths. So a grade of 3.99 gets blocked. Allow hundredths and it passes.</p>
+      <h2>1:55 · Privacy and next steps</h2><p>All of this runs on the device. Grades stay private and the real portal stays untouched. Ghost Applicant gives students evidence and gives providers a way to test the fix.</p>
+    </details>
+    <small>Recorded in Chrome with fictional examples and AI narration. No scholarship portal was contacted.</small>
+  </main>
+</body>
+</html>

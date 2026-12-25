@@ -4,6 +4,8 @@ A student in Lagos has a 4.72 CGPA out of 5.00. The scholarship says 3.50 or hig
 
 ![The original field blocking the highlighted test value](docs/nigeria.png)
 
+[Watch the 2-minute walkthrough](https://darkfallx.github.io/Ghost-Applicant/demo.html) · [Mobile screenshot](docs/mobile.png) · [After the fix](docs/repaired.png)
+
 ## Try it
 
 [Launch Ghost Applicant](https://darkfallx.github.io/Ghost-Applicant/) in a modern browser. For an offline copy, download [the single HTML file](https://github.com/darkfallX/Ghost-Applicant/raw/refs/heads/main/docs/index.html) and open it locally. It runs offline with no account, API key or server. To build it from source, use Node 22.12+ and npm.
