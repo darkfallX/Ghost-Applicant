@@ -4,7 +4,7 @@ A student in Lagos earns a **4.72 CGPA out of 5.00**. The scholarship requires *
 
 ![The original field blocking the highlighted test value](docs/nigeria.png)
 
-[Launch Live App](https://ghost-applicant.vercel.app/) · [Watch 3-min Walkthrough](https://ghost-applicant.vercel.app/demo.html) · [After Fix](docs/repaired.png) · [Mobile View](docs/mobile.png) · [Adaption Eval Lab](training/ADAPTION.md)
+[Launch Live App](https://ghost-applicant.vercel.app/) · [Watch the Demo Video](https://ghost-applicant.vercel.app/demo.html) · [After Fix](docs/repaired.png) · [Mobile View](docs/mobile.png) · [Adaption Eval Lab](training/ADAPTION.md)
 
 ## Try it (zero setup, 100% offline-capable)
 
@@ -50,7 +50,7 @@ Field settings    →  Detached <input type="number"> checkValidity()  ←  All 
 
 The browser runs a lightweight **logistic regression classifier (`v3`)** trained on **737 synthetic English examples** (`1,851` binary 1–3 word n-gram features, `training/train.py`). Numeric literals normalize to a common `num` token so high grades never inflate requirement scores. Ambiguous rules, waivers, missing scales, and mismatched units are held for human review.
 
-To harden the offline classifier without ever sending student data to a cloud API, we used **Adaption's Responses API (`adaption==0.21.0`) with `gemma-4-31b-it`** to generate two independent 24-sentence adversarial batches: a discovery set ([`training/adaption-sample.json`](training/adaption-sample.json)) and an unseen held-out evaluation set ([`training/adaption-heldout.json`](training/adaption-heldout.json)). Retraining with general historical and restrictive templates (zero held-out leakage) improved performance across every benchmark—reproducible offline with `node training/compare.js`:
+To harden the offline classifier without ever sending student data to a cloud API, we used **Adaption's Responses API (`adaption==0.21.0`) with `gemma-4-31b-it`** to generate two independent 24-sentence adversarial batches: a discovery set ([`training/adaption-sample.json`](training/adaption-sample.json)) and a harder second set ([`training/adaption-heldout.json`](training/adaption-heldout.json)). The second set was new to `v2`, which scored 19 of 24. Its misses then guided the general historical and restrictive templates added for `v3`. No Adaption sentence was copied into training, but `v3` was tuned after seeing those misses, so its 24 of 24 is a regression check and not an unseen-data score. Reproduce every row offline with `node training/compare.js`:
 
 | Synthetic benchmark | v1 (`192e7a2`) | v2 (`bd94084`) | v3 (Current) |
 |---|---:|---:|---:|
@@ -58,7 +58,7 @@ To harden the offline classifier without ever sending student data to a cloud AP
 | End-to-end dev rules (`training/scenarios.json`) | 31 / 48 (8 unsafe) | 48 / 48 (0 unsafe) | **48 / 48 (0 unsafe)** |
 | End-to-end challenge set (`training/challenge.json`) | 17 / 24 (3 unsafe) | 24 / 24 (0 unsafe) | **24 / 24 (0 unsafe)** |
 | Adaption discovery batch (`adaption-sample.json`) | 23 / 24 | 23 / 24 | **24 / 24** |
-| Adaption unseen held-out (`adaption-heldout.json`) | 19 / 24 | 19 / 24 | **24 / 24** |
+| Adaption second batch (`adaption-heldout.json`), regression check | 19 / 24 | 19 / 24 | **24 / 24** |
 
 See [training/ADAPTION.md](training/ADAPTION.md) for the full methodology, token usage, and SDK verification commands.
 
@@ -87,4 +87,4 @@ python tests/browser.py
 - Cannot inspect portal JavaScript, server-side rules, file uploads, or authentication.
 - Zero analytics or network calls in the packaged app (`dist/index.html` / `docs/index.html`). Saved reports live solely in browser `localStorage` until deleted. Remove personal identifiers before sharing plain-text downloads.
 - Five-point grading scale reference: [Nnamdi Azikiwe University academic regulations](https://unizik.edu.ng/wp-content/uploads/2023/09/GENERALAND-ACADEMICREGULATIONS.pdf#page=38). Decimal step behavior reference: [MDN HTML `step` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/step).
-- Built with AI coding assistance, an AI-generated campus illustration, and neural TTS walkthrough narration. Third-party licenses are in [THIRD-PARTY.txt](THIRD-PARTY.txt). See [DEMO.md](DEMO.md) for the video script and captions.
+- Built with AI coding assistance, an AI-generated campus illustration, and an AI voice in the demo video. Third-party licenses are in [THIRD-PARTY.txt](THIRD-PARTY.txt). See [DEMO.md](DEMO.md) for the video script and captions.
