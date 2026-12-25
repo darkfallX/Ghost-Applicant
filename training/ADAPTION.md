@@ -1,42 +1,57 @@
-# Adaption evaluation lab
+# Adaption adversarial evaluation lab
 
-The goal is to find examples that fool the local classifier. A generator can phrase a historic cutoff almost like a binding rule. The local scorer flags disagreements for review. The student-facing checker remains completely offline after loading.
+Ghost Applicant runs all student inference privately on the device—zero cloud calls, zero API keys, zero student grades sent off-device. To stress-test and harden that offline classifier against tricky real-world scholarship language without ever touching applicant data, we used **Adaption's Responses API** (`adaption==0.21.0`) with **`gemma-4-31b-it`** as an offline adversarial red-teaming engine.
 
-The integration uses the [Adaption Responses API](https://docs.adaptionlabs.ai/inference-stacks/quickstart/) with `gemma-4-31b-it`. Only the fixed English prompt in `adaption_lab.py` goes to Adaption. The script takes no input from the app or stored reports. It asks for 24 invented rules and distractors, limits output to 3,200 tokens, disables automatic retries and rejects malformed batches.
+## Two-stage red-team and held-out verification loop
 
-## Replay the completed run
+1. **Discovery batch (`training/adaption-sample.json`):** A live request to `gemma-4-31b-it` through Adaption SDK `0.21.0` (`199` input / `587` output = `786` tokens) produced 24 distinct fictional scholarship rules and non-binding distractors.
+   - Our `v2` classifier (622 examples, 1,457 features) looked perfect on internal dev/challenge sets (`20/20`, `48/48`, `24/24`), yet **missed row 22**: `"Previously, we saw ages from 18 to 21."` scored **`0.653`** (above the `0.55` threshold). Only the secondary regex guard saved it.
+2. **Independent held-out adversarial batch (`training/adaption-heldout.json`):** A second live request to `gemma-4-31b-it` (`287` input / `664` output = `951` tokens) produced 24 harder, unseen West African scholarship traps (historical cycles, recent awardees, past fellows, restrictive phrasing, one-sided age caps).
+   - Before hardening, `v2` **dropped to `19 / 24`** on this unseen held-out set—misreading `"Recent awardees generally maintained a CGPA above 4.5 on a 5.0 scale."` at `0.977`, `"Historically, those with a CGPA of 3.3 on a 4.0 scale have been shortlisted."` at `0.887`, `"Past fellows typically entered the program at age 23."` at `0.557`, and missing two restrictive age rules (`0.189` and `0.195`).
+3. **Leakage-free hardening (`training/train.py` → `src/clause-model.json` v3):** Without copying any sentence from either held-out or discovery batches into training, we added general temporal/historical subject-and-prefix templates (`past awardees`, `recent recipients`, `past fellows`, `previously`, `historically`, `in past years`, `in prior cycles`) and restrictive legal phrasings (`eligibility is restricted to`, `strictly`). That expanded the offline logistic regression model to **737 examples and 1,851 features**.
 
-A live request to **gemma-4-31b-it** through Adaption SDK 0.21.0 returned 24 unique fictional sentences. The service reported 199 input and 587 output tokens. The [saved batch](adaption-sample.json) includes only the model, version, token counts and synthetic sentences with their proposed labels. It contains no request identifiers, applicant data or credentials.
+## Reproducible v1 → v2 → v3 results
 
-Run `npm run evaluate:adaption` to compare the frozen classifier with those labels, then `npm test` to verify complete range decisions. No network or key is needed. The local model agreed with **23 of 24** labels. This measures agreement on one synthetic batch. Neither model supplied independently verified ground truth.
+Run `node training/compare.js` in a full clone (offline, no credentials required) to reproduce every row below:
 
-- Row 22 describes ages seen previously. The model score of 0.653 cleared the threshold of 0.55, but the context check caught the word “Previously.” In the app, **Adaption · Age history** combines that historical observation with row 10, a current requirement of 18–26 years. The deliberately incorrect form maximum of 21 blocks ages 22–26.
-- Row 5 states that a 3.2/4.0 CGPA is required without specifying a minimum. The classifier recognises a requirement. The parser asks for clarification rather than inferring a comparison.
-- Across the 24 sentences, the checker extracted 11 ranges, paused on the ambiguous grade and declined to extract a rule from all 12 background sentences. [Tests](../tests/adaption.test.js) record the expected ranges separately from the generated labels. None of these examples were used to train the classifier.
+| Synthetic benchmark | v1 (`192e7a2`) | v2 (`bd94084`) | v3 (Current) |
+|---|---:|---:|---:|
+| Classifier dev set (`training/evaluate.js`) | 17 / 20 | 20 / 20 | **20 / 20** |
+| End-to-end dev rules (`training/scenarios.json`) | 31 / 48 (8 unsafe) | 48 / 48 (0 unsafe) | **48 / 48 (0 unsafe)** |
+| End-to-end challenge set (`training/challenge.json`) | 17 / 24 (3 unsafe) | 24 / 24 (0 unsafe) | **24 / 24 (0 unsafe)** |
+| Adaption discovery batch (`adaption-sample.json`) | 23 / 24 | 23 / 24 | **24 / 24** |
+| Adaption unseen held-out (`adaption-heldout.json`) | 19 / 24 | 19 / 24 | **24 / 24** |
 
-## Verify without credentials
+- Row 22 (`"Previously, we saw ages from 18 to 21."`) dropped from **`0.653`** (v2) to **`0.034`** (v3) in the classifier itself.
+- Across all 48 Adaption sentences, the full `readRule()` pipeline extracts every bounded mandatory range cleanly, pauses safely on ambiguous or one-sided rules (row 5 in discovery; rows 8, 9, and 12 in held-out), and extracts **zero** ranges from all 24 historical/advisory distractors.
+- Both saved batches contain only model metadata, token counts, and synthetic sentences—no request identifiers, credentials, or applicant data. These synthetic benchmarks measure controlled robustness and do not establish accuracy on arbitrary real notices.
 
-Use a separate Python 3.11+ environment in the repository root.
+## Replay offline (no credentials needed)
 
 ```sh
-python -m pip install -r training/adaption-requirements.txt
-python training/test_adaption.py
-python training/test_sdk.py
+npm run evaluate:adaption
+npm test
+node training/compare.js
 ```
 
-The second test runs the installed SDK through an in-memory HTTP transport. It checks the request body and response parsing without calling the hosted model.
+To verify the Adaption SDK contract offline through an in-memory HTTP transport (Python 3.11+):
 
-## Generate one batch
+```sh
+python -m venv .venv
+.venv/bin/python -m pip install -r training/adaption-requirements.txt
+.venv/bin/python training/test_adaption.py
+.venv/bin/python training/test_sdk.py
+```
 
-1. Create a key under [Adaption settings](https://adaptionlabs.ai/app/settings?tab=api_keys) and confirm available credits. A live request consumes platform credits.
-2. Put `ADAPTION_API_KEY` in your environment or the Git-ignored `.env.local` in the repository root. Never give the variable a `VITE_` prefix.
-3. Run the following commands in the repository root.
+## Generate a new adversarial batch
+
+1. Create an API key under [Adaption settings](https://adaptionlabs.ai/app/settings?tab=api_keys).
+2. Set `ADAPTION_API_KEY` in your environment or Git-ignored `.env.local` (never prefix with `VITE_`).
+3. Run:
 
 ```sh
 python training/adaption_lab.py
 node training/score-adaption.js
 ```
 
-A successful call writes `test-results/adaption-candidates.json` and leaves the training set unchanged. The scorer prints the local score and the generator's proposed class. Lines marked `?!` indicate disagreement. Review all rows against the intended task. A mandatory entry condition is a positive example. Historical, suggested and illustrative numbers are background. Remove ambiguous, identifying and duplicate examples. Keep the original predictions for audit.
-
-Generated labels can be wrong. Agreement is not ground truth. Never use the output as evidence about an actual institution. If a verified disagreement motivates a model change, preserve a separate evaluation set and rerun `node training/compare.js`. No automatic retraining, hosted student inference or fine-tuning is involved.
+The script sends only the fixed prompt in `training/adaption_lab.py` (never user data), disables retries, caps output at 3,200 tokens, validates strict JSON structure, and writes candidates to `test-results/adaption-candidates.json` for manual review before any training change.

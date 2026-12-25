@@ -1,0 +1,109 @@
+{
+  "platform": "Adaption",
+  "model": "gemma-4-31b-it",
+  "sdk": "0.21.0",
+  "split": "heldout-adversarial",
+  "usage": {
+    "input_tokens": 287,
+    "output_tokens": 664,
+    "total_tokens": 951
+  },
+  "rows": [
+    [
+      "Applicants must possess a minimum CGPA of 3.5 on a 5.0 scale to qualify.",
+      1
+    ],
+    [
+      "A CGPA of 3.2 or higher on a 4.0 scale is mandatory for all candidates.",
+      1
+    ],
+    [
+      "Candidate eligibility requires a cumulative grade point average exceeding 4.2 on a 5.0 scale.",
+      1
+    ],
+    [
+      "The minimum required CGPA for this award is 3.0 on a 4.0 scale.",
+      1
+    ],
+    [
+      "Academic records must show a CGPA no lower than 3.8 on a 5.0 scale.",
+      1
+    ],
+    [
+      "Entry is restricted to students with a CGPA of at least 3.4 on a 4.0 scale.",
+      1
+    ],
+    [
+      "Candidates must be between 18 and 25 years of age inclusive.",
+      1
+    ],
+    [
+      "Applicants must be no older than 22 years at the time of application.",
+      1
+    ],
+    [
+      "The age limit for this undergraduate grant is strictly 30 years.",
+      1
+    ],
+    [
+      "Eligibility is restricted to students aged 17 to 24.",
+      1
+    ],
+    [
+      "You must have reached 18 years but not exceed 26 years to apply.",
+      1
+    ],
+    [
+      "Applicants must be under 21 years old to be considered.",
+      1
+    ],
+    [
+      "In past cycles, successful candidates typically held a 4.0 CGPA on a 5.0 scale.",
+      0
+    ],
+    [
+      "Prior intakes were largely composed of students with 3.5 on a 4.0 scale.",
+      0
+    ],
+    [
+      "Recent awardees generally maintained a CGPA above 4.5 on a 5.0 scale.",
+      0
+    ],
+    [
+      "Competitive applicants in the last cohort often had a 3.7 CGPA on a 4.0 scale.",
+      0
+    ],
+    [
+      "It is recommended that students target a 4.0 CGPA on a 5.0 scale for better odds.",
+      0
+    ],
+    [
+      "Historically, those with a CGPA of 3.3 on a 4.0 scale have been shortlisted.",
+      0
+    ],
+    [
+      "Previously, the board favored students who were 19 years of age.",
+      0
+    ],
+    [
+      "Prior rounds saw a majority of winners aged between 20 and 22.",
+      0
+    ],
+    [
+      "Earlier cohorts were primarily composed of 18 year olds.",
+      0
+    ],
+    [
+      "In recent years, most shortlisted candidates were around 21 years old.",
+      0
+    ],
+    [
+      "Past fellows typically entered the program at age 23.",
+      0
+    ],
+    [
+      "The previous intake trend suggested an average age of 20 among winners.",
+      0
+    ]
+  ]
+}
