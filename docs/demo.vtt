@@ -1,0 +1,65 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:04.300
+Amara earned 4.72 out of 5.
+
+00:00:04.600 --> 00:00:10.100
+So why does a scholarship form tell her that her grade is too high?
+
+00:00:10.400 --> 00:00:17.000
+In this fictional example from Nigeria, the notice sets a minimum of 3.50.
+
+00:00:17.300 --> 00:00:20.200
+But the form stops at 4.
+
+00:00:20.500 --> 00:00:26.100
+Ghost Applicant lets Amara reproduce the problem without submitting an application.
+
+00:00:26.400 --> 00:00:33.200
+Watch the ghosts. Each one represents a test value. Red means the field rejected it.
+
+00:00:33.500 --> 00:00:39.900
+Select Amara’s grade. There’s the error. It exceeds the form’s maximum.
+
+00:00:40.200 --> 00:00:48.100
+The screen shows 50 examples. Behind them, the browser checks every hundredth on the published scale.
+
+00:00:48.400 --> 00:00:53.600
+100 of the 151 permitted grades fail.
+
+00:00:53.900 --> 00:01:00.200
+Now preview the fix. Change the maximum to 5 and run the same checks again.
+
+00:01:00.500 --> 00:01:04.400
+All the permitted grades pass, including Amara’s.
+
+00:01:04.700 --> 00:01:11.800
+And look inside the report. 3.49 and 5.01 still fail.
+
+00:01:12.100 --> 00:01:17.900
+She can send the provider a reproducible test without sending a transcript.
+
+00:01:18.200 --> 00:01:23.400
+How does it know which numbers matter? Look at this second notice.
+
+00:01:23.700 --> 00:01:30.200
+Last year’s average is higher than the minimum. A small language classifier separates the two.
+
+00:01:30.500 --> 00:01:35.600
+You can inspect the sentence it chose and check the range yourself.
+
+00:01:35.900 --> 00:01:40.800
+Add an exception and the checker pauses for human review.
+
+00:01:41.100 --> 00:01:47.900
+Here’s a subtler bug in Ghana. The maximum is right, but the field only accepts tenths.
+
+00:01:48.200 --> 00:01:55.300
+So a grade of 3.99 gets blocked. Allow hundredths and it passes.
+
+00:01:55.600 --> 00:02:02.800
+All of this runs on the device. Grades stay private and the real portal stays untouched.
+
+00:02:03.100 --> 00:02:10.400
+Ghost Applicant gives students evidence and gives providers a way to test the fix.
+
