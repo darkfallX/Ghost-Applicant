@@ -48,13 +48,13 @@ I want to test the wording with Nigerian and Ghanaian students and scholarship c
 
 ## Try it
 
-[Open the app](https://darkfallx.github.io/Ghost-Applicant/) and select **Run simulation → Preview fix → Report**. No account or API key is needed. For the AI explanation, select **Matching limits** and click **Local AI**.
+[Open the app](https://ghost-applicant.vercel.app/) and select **Run simulation → Preview fix → Report**. No account or API key is needed. For the AI explanation, select **Matching limits** and click **Local AI**.
 
-[Watch the 2-minute walkthrough](https://darkfallx.github.io/Ghost-Applicant/demo.html) · [Source and setup](https://github.com/darkfallX/Ghost-Applicant)
+[Watch the 2-minute walkthrough](https://ghost-applicant.vercel.app/demo.html) · [Source and setup](https://github.com/darkfallX/Ghost-Applicant)
 
 ## Built with
 
-React, JavaScript, Vite, Python, scikit-learn, Adaption SDK, HTML Constraint Validation API, Playwright, GitHub Pages.
+React, JavaScript, Vite, Python, scikit-learn, Adaption SDK, HTML Constraint Validation API, Playwright, Vercel, GitHub Pages.
 
 ## Credits
 
