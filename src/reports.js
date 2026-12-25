@@ -10,6 +10,9 @@ export function range(r) {
   )
 }
 export const blocked = (rows) => rows.filter((x) => !x.pass).length
+export function fixSnippet(proposed) {
+  return `<input type="number" min="${proposed.min}" max="${proposed.max}" step="${proposed.step}">`
+}
 export function identifier(d) {
   return d.id === 'custom' ? 'Custom ' + fieldName(d) + ' check' : d.title + ' example'
 }
@@ -64,11 +67,14 @@ export function reportText(entry) {
     ...(fixed
       ? [
           'Proposed local field: ' + limits(sim.proposed),
+          'Suggested HTML field: ' + fixSnippet(sim.proposed),
           blocked(sim.rerun) + ' blocked after replay across the full range.',
           'Controls outside the permitted range after the fix: ' +
             sim.guards.map((g) => g.value + ' ' + g.reason).join(', '),
         ]
-      : []),
+      : blocked(sim.full) > 0
+        ? ['Suggested HTML field: ' + fixSnippet(sim.proposed)]
+        : []),
     '',
     'Field checks',
     'Value | Original' + (fixed ? ' | Preview' : ''),

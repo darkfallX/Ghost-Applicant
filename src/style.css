@@ -775,7 +775,7 @@ footer svg {
   color: var(--green);
 }
 dialog {
-  max-width: 540px;
+  max-width: 560px;
   width: calc(100% - 30px);
   border: 1px solid var(--border);
   border-radius: 19px;
@@ -784,6 +784,11 @@ dialog {
   color: var(--ink);
   box-shadow: 0 14px 90px #123a2b30;
   overscroll-behavior: contain;
+  overflow: hidden;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -792,10 +797,61 @@ dialog::backdrop {
   background: #09291e66;
 }
 .inside {
-  padding: 24px 28px 28px;
+  padding: 20px 24px 24px;
+  min-height: 0;
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+.inside:has(.report-layout) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.report-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.report-body {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  padding-right: 4px;
+}
+.dialog-footer {
+  margin-top: 0;
+  padding: 16px 0 20px;
+  border-top: 1px solid var(--border);
+  background: white;
+  flex-shrink: 0;
+}
+.snippet-head {
+  margin: 18px 0 6px;
+}
+.snippet-head h3 {
+  margin: 0;
+}
+.code-fix {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #f2f8f3;
+  margin: 0 0 16px;
+}
+.code-fix code {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  user-select: all;
 }
 dialog header {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
+  flex-shrink: 0;
 }
 dialog .icon {
   margin-right: -10px;

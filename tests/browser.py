@@ -63,14 +63,21 @@ with sync_playwright() as pw:
    btn('Preview fix').click()
    assert loc('.spot.pass').count()==50 and '4.72 passed' in loc('.finding').inner_text()
    assert loc('.stats strong').all_inner_texts()==['151','151','0']
+   btn('Inspect case').click()
+   assert 'Passed in preview' in loc('dialog').inner_text()
+   btn('Close').click()
    snap('fixed')
    btn('Original').click()
    btn('Preview fix').click()
    btn('Report').click()
    text('Preview').wait_for()
+   assert 'Suggested HTML field' in loc('dialog').inner_text()
+   # Verify sticky footer keeps Download evidence inside the viewport without scrolling.
+   dl_box = btn('Download evidence').bounding_box()
+   assert dl_box and dl_box['y'] + dl_box['height'] <= (900 if width > 400 else 812)
    snap('evidence')
    btn('Copy message').click()
-   print('clipboard response',loc('dialog .link').inner_text(),flush=True)
+   print('clipboard response',loc('dialog .link').last.inner_text(),flush=True)
    with page.expect_download() as download:
     btn('Download evidence').click()
    download.value.save_as(out/f'report-{width}.txt')
@@ -79,11 +86,13 @@ with sync_playwright() as pw:
    assert '100 blocked of 151 values' in result
    assert '0 blocked after replay' in result
    assert '3.49 Below minimum, 5.01 Above maximum' in result
+   assert '<input type="number" min="3.50" max="5.00" step="0.01">' in result
    loc('dialog').get_by_role('button',name="Save report").click()
    btn("Close").click()
    page.reload()
    btn('Saved reports').click()
    text('1 saved report').wait_for()
+   assert '100 of 151 blocked' in loc('.savedrow').first.inner_text()
    btn('Reopen in simulator').click()
    assert '4.72 passed' in loc('.finding').inner_text()
    btn('Saved reports').click()
@@ -141,7 +150,12 @@ with sync_playwright() as pw:
    run()
    assert '4.81 blocked' in loc('.finding').inner_text()
    btn('Paste error or HTML').click()
-   loc('dialog textarea').fill('Value must be less than or equal to 5.')
+   loc('dialog textarea').fill('Please enter a valid value. The two nearest valid values are 3.9 and 4.')
+   btn('Apply limits').click()
+   run()
+   assert '4.81 blocked' in loc('.finding').inner_text()
+   btn('Paste error or HTML').click()
+   loc('dialog textarea').fill('<input type="number" max="5" step="0.01">')
    btn('Apply limits').click()
    run()
    assert '4.81 passed' in loc('.finding').inner_text()

@@ -47,7 +47,16 @@ import {
   parseTag,
   parseMessage,
 } from './engine'
-import { range, blocked, readSaved, letter, identifier, reportKey, exportReport } from './reports'
+import {
+  range,
+  blocked,
+  fixSnippet,
+  readSaved,
+  letter,
+  identifier,
+  reportKey,
+  exportReport,
+} from './reports'
 import './style.css'
 
 function Dialog({ title, close, children }) {
@@ -185,7 +194,11 @@ function Setup({ d, r, error, busy, update, choose, open, run, reset, entry }) {
           <span>{entry.fixed ? 'Local preview' : 'Proposed fix'}</span>
           <strong>
             {['min', 'max', 'step']
-              .filter((k) => +d[k] !== +entry.sim.proposed[k])
+              .filter((k) =>
+                String(d[k]).trim().toLowerCase() === 'any'
+                  ? d[k] !== entry.sim.proposed[k]
+                  : +d[k] !== +entry.sim.proposed[k],
+              )
               .map(
                 (k) =>
                   ({ min: 'Minimum', max: 'Maximum', step: 'Step' })[k] +
@@ -434,7 +447,11 @@ function PasteField({ apply, d }) {
         .join(' and ')
     : ''
   const note = rest
-    ? 'Error shows ' + found.toLowerCase() + '. Confirm the ' + rest + ' separately.'
+    ? (isTag ? 'HTML shows ' : 'Error shows ') +
+      found.toLowerCase() +
+      '. Confirm the ' +
+      rest +
+      ' separately.'
     : ''
   return (
     <form
@@ -445,8 +462,8 @@ function PasteField({ apply, d }) {
       }}
     >
       <p>
-        Paste a numeric error from the scholarship form, or a single HTML number input. Only its limits
-        are used. Nothing is uploaded.
+        Paste a browser validation error (including step mismatches) or an HTML number input. Only its
+        numeric limits are read locally.
       </p>
       <textarea
         aria-label="Error message or HTML"
@@ -467,8 +484,8 @@ function PasteField({ apply, d }) {
       {error && (
         <p className="error" role="alert">
           {isTag
-            ? 'Use a number input with numeric min and max attributes. Step defaults to 1.'
-            : 'No clear numeric limit found. Use a plain English minimum or maximum message, or enter the settings manually.'}
+            ? 'Use a number input with numeric min, max, or step attributes. Step defaults to 1.'
+            : 'No clear numeric limit found. Use a browser min/max/step message, or enter the settings manually.'}
         </p>
       )}
       <div className="actions">
@@ -479,7 +496,9 @@ function PasteField({ apply, d }) {
             setHTML(
               d.kind === 'age'
                 ? 'Value must be greater than or equal to 19.'
-                : 'Value must be less than or equal to 4.',
+                : d.id === 'gh'
+                  ? 'Please enter a valid value. The two nearest valid values are 3.9 and 4.'
+                  : 'Value must be less than or equal to 4.',
             )
             setError(false)
           }}
@@ -495,6 +514,9 @@ function PasteField({ apply, d }) {
 function Report({ entry, save, saved }) {
   const { d, r, sim, fixed } = entry
   const [copied, setCopied] = useState('')
+  const [copiedHtml, setCopiedHtml] = useState('')
+  const hasIssue = blocked(sim.full) > 0
+  const snippet = fixSnippet(sim.proposed)
   async function copy() {
     try {
       await navigator.clipboard.writeText(letter(entry))
@@ -503,57 +525,76 @@ function Report({ entry, save, saved }) {
       setCopied('Select the message to copy it manually.')
     }
   }
+  async function copyHtml() {
+    try {
+      await navigator.clipboard.writeText(snippet)
+      setCopiedHtml('Copied')
+    } catch {
+      setCopiedHtml('Select the tag to copy it manually.')
+    }
+  }
   return (
-    <>
-      <p className="eyebrow">{identifier(d)}</p>
-      <blockquote>“{r.quote}”</blockquote>
-      <p>
-        {fieldName(d)} {range(r)}. The grid shows {sim.before.length} cases. Across the full range,{' '}
-        <strong>
-          {blocked(sim.full)} of {sim.full.length} values
-        </strong>{' '}
-        were blocked. {fixed && blocked(sim.rerun) + ' blocked in the fix preview.'}
-      </p>
-      {fixed && (
-        <p className="fine">
-          Outside the range, {sim.guards.map((g) => g.value).join(' and ')}{' '}
-          {sim.guards.every((g) => !g.pass) ? 'were both rejected in the preview.' : 'need review.'}
+    <div className="report-layout">
+      <div className="report-body">
+        <p className="eyebrow">{identifier(d)}</p>
+        <blockquote>“{r.quote}”</blockquote>
+        <p>
+          {fieldName(d)} {range(r)}. The grid shows {sim.before.length} cases. Across the full range,{' '}
+          <strong>
+            {blocked(sim.full)} of {sim.full.length} values
+          </strong>{' '}
+          were blocked. {fixed && blocked(sim.rerun) + ' blocked in the fix preview.'}
         </p>
-      )}
-      <div className="tablewrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Field</th>
-              <th>Original</th>
-              {fixed && <th>Preview</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {['min', 'max', 'step'].map((k, i) => (
-              <tr key={k}>
-                <td>{['Minimum', 'Maximum', 'Step'][i]}</td>
-                <td>{d[k]}</td>
-                {fixed && <td>{sim.proposed[k]}</td>}
+        {fixed && (
+          <p className="fine">
+            Outside the range, {sim.guards.map((g) => g.value).join(' and ')}{' '}
+            {sim.guards.every((g) => !g.pass) ? 'were both rejected in the preview.' : 'need review.'}
+          </p>
+        )}
+        <div className="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Original</th>
+                {fixed && <th>Preview</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {['min', 'max', 'step'].map((k, i) => (
+                <tr key={k}>
+                  <td>{['Minimum', 'Maximum', 'Step'][i]}</td>
+                  <td>{d[k]}</td>
+                  {fixed && <td>{sim.proposed[k]}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {hasIssue && (
+          <>
+            <div className="pair snippet-head">
+              <h3>Suggested HTML field</h3>
+              <button type="button" className="link" onClick={copyHtml}>
+                <Copy /> {copiedHtml || 'Copy HTML'}
+              </button>
+            </div>
+            <div className="code-fix">
+              <code>{snippet}</code>
+            </div>
+            <h3>Message for the provider</h3>
+            <div className="message">{letter(entry)}</div>
+            <button className="link" onClick={copy}>
+              <Copy /> {copied || 'Copy message'}
+            </button>
+          </>
+        )}
+        <p className="fine">
+          This checks one local number field. Synthetic values represent test cases, not people. Only the
+          scholarship provider can confirm your eligibility.
+        </p>
       </div>
-      {!!blocked(sim.before) && (
-        <>
-          <h3>Message for the provider</h3>
-          <div className="message">{letter(entry)}</div>
-          <button className="link" onClick={copy}>
-            <Copy /> {copied || 'Copy message'}
-          </button>
-        </>
-      )}
-      <p className="fine">
-        This checks one local number field. Synthetic values represent test cases, not people. Only the
-        scholarship provider can confirm your eligibility.
-      </p>
-      <div className="actions">
+      <div className="actions dialog-footer">
         <button className="primary" onClick={() => exportReport(entry)}>
           <ArrowDownToLine /> Download evidence
         </button>
@@ -564,7 +605,7 @@ function Report({ entry, save, saved }) {
           </button>
         )}
       </div>
-    </>
+    </div>
   )
 }
 
@@ -778,7 +819,10 @@ function App() {
                       </strong>
                       <p>
                         {new Date(e.stamp).toLocaleDateString('en-GB', { dateStyle: 'medium' })} ·{' '}
-                        {blocked(e.sim.before)} of {e.sim.before.length} blocked{' '}
+                        {(() => {
+                          const all = e.sim.full || e.sim.before
+                          return blocked(all) + ' of ' + all.length + ' blocked'
+                        })()}{' '}
                         {e.fixed ? '· Includes fix' : ''}
                       </p>
                     </div>
@@ -886,27 +930,29 @@ function App() {
                   )}
                   {d.id === 'adaption' && r.ignored?.length > 0 && (
                     <p>
-                      The historical sentence scored {classify(r.ignored[0]).toFixed(3)}, above the{' '}
-                      {modelInfo.threshold} threshold. “Previously” tells us to ignore that range.
+                      Our v2 model originally misread this historical sentence at 0.653. After
+                      Adaption adversarial hardening, v3 scores it at{' '}
+                      <strong>{classify(r.ignored[0]).toFixed(3)}</strong> (well below the{' '}
+                      {modelInfo.threshold} threshold), and the context guard also flags “Previously.”
                     </p>
                   )}
-                  {d.id !== 'adaption' && (
-                    <p className="fine">
-                      Requirement score {r.confidence.toFixed(3)} out of 1 · threshold{' '}
-                      {modelInfo.threshold}. This score measures how closely the wording resembles a
-                      requirement. It cannot predict eligibility.
-                    </p>
-                  )}
+                  <p className="fine">
+                    Selected rule score {r.confidence.toFixed(3)} out of 1 · threshold{' '}
+                    {modelInfo.threshold} · model v{modelInfo.version} ({modelInfo.samples} examples).
+                    This score measures how closely the wording resembles a requirement, never
+                    eligibility.
+                  </p>
                 </>
               )}
               {d.id === 'adaption' ? (
                 <p className="fine">
-                  Gemma 4 generated both sentences through Adaption. This replay runs on your device.
+                  Gemma 4 generated both sentences through Adaption to red-team the classifier. This
+                  replay runs offline on your device.
                 </p>
               ) : (
                 <p>
-                  The local classifier learned from {modelInfo.samples} synthetic examples. Separate
-                  checks verify the scale, comparisons and units. Your notice stays on this device.
+                  Separate checks verify the scale, comparisons and units. Your notice stays on this
+                  device.
                 </p>
               )}
               <button className="outline" onClick={close}>
@@ -927,14 +973,31 @@ function App() {
             <>
               <h3>
                 {fieldName(d)} {entry.sim.before[active].value}
+                {entry.fixed
+                  ? entry.sim.after[active].pass
+                    ? ' · Passed in preview'
+                    : ' · Blocked in preview'
+                  : ''}
               </h3>
               <blockquote>“{r.quote}”</blockquote>
-              <p>{describe(entry.sim.before[active], d)}</p>
+              {entry.fixed ? (
+                <>
+                  <p>
+                    <strong>Fix preview:</strong>{' '}
+                    {describe(entry.sim.after[active], entry.sim.proposed)}
+                  </p>
+                  <p>
+                    <strong>Original field:</strong> {describe(entry.sim.before[active], d)}
+                  </p>
+                </>
+              ) : (
+                <p>{describe(entry.sim.before[active], d)}</p>
+              )}
               <p>
                 The published range is {range(r)}. The original field accepts increments of {d.step} from{' '}
                 {d.min} up to {d.max}.
               </p>
-              {!!blocked(entry.sim.before) && (
+              {!!blocked(entry.sim.full) && (
                 <p>
                   Proposed limits are {range(r)}, in steps of {entry.sim.proposed.step}. The preview only
                   changes a local copy.
