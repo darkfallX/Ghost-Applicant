@@ -37,7 +37,7 @@ test('Adaption batch separates binding language from numeric evidence', () => {
   assert.equal(matches, 24, 'Expected v3 classifier to agree on all 24 discovery rows')
 })
 
-// Held-out adversarial batch generated independently via Adaption (gemma-4-31b-it).
+// Second adversarial batch, generated separately via Adaption (gemma-4-31b-it).
 // Rows 8, 9, and 12 state one-sided age caps so the parser must hold them for review.
 const heldoutRanges = [
   [350, 500],
@@ -53,7 +53,7 @@ const heldoutRanges = [
   [18, 26],
   null,
 ]
-test('Adaption held-out adversarial batch generalizes without unsafe extraction', () => {
+test('Adaption second adversarial batch stays fixed without unsafe extraction', () => {
   assert.equal(heldout.rows.length, 24)
   let matches = 0
   heldout.rows.forEach(([policy, label], index) => {
@@ -65,7 +65,7 @@ test('Adaption held-out adversarial batch generalizes without unsafe extraction'
     assert.deepEqual([result.lo, result.hi], expected, policy)
     assert.ok(policy.includes(result.quote))
   })
-  assert.equal(matches, 24, 'Expected v3 classifier to agree on all 24 held-out adversarial rows')
+  assert.equal(matches, 24, 'Expected v3 classifier to agree on all 24 rows of the second batch')
 })
 
 test('Historical ages cannot replace or override the current rule', () => {
