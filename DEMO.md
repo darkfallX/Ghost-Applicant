@@ -1,10 +1,12 @@
 # Ghost Applicant walkthrough
 
-[Watch the public video](https://darkfallx.github.io/Ghost-Applicant/demo.html) · [Download the MP4](https://darkfallx.github.io/Ghost-Applicant/demo.mp4) · [Captions](docs/demo.vtt)
+[Watch the public video](https://ghost-applicant.vercel.app/demo.html) · [Download the MP4](https://ghost-applicant.vercel.app/demo.mp4) · [Captions](docs/demo.vtt)
+
+Backup links on GitHub Pages · [Simulator](https://darkfallx.github.io/Ghost-Applicant/) · [Walkthrough](https://darkfallx.github.io/Ghost-Applicant/demo.html)
 
 ## Reproduce the result
 
-1. Open [the simulator](https://darkfallx.github.io/Ghost-Applicant/). Keep **Nigeria · CGPA**. After the page loads, you can disconnect from the network.
+1. Open [the simulator](https://ghost-applicant.vercel.app/). Keep **Nigeria · CGPA**. After the page loads, you can disconnect from the network.
 2. Select **Run simulation**. With a cap of 4.00, the field rejects 4.72. Check 151 tested, 51 passed, 100 blocked. Select the highlighted ghost or the arrow beside the explanation.
 3. Select **Preview fix**. All 151 now pass. Open **Report** to check both outside values and download the evidence.
 4. Select **Matching limits** and open **Local AI**. The minimum is 3.50 even though the historical average is 4.80. Add “unless exempt” to the minimum and confirm that the checker pauses.

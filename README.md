@@ -4,11 +4,11 @@ A student in Lagos has a 4.72 CGPA out of 5.00. The scholarship says 3.50 or hig
 
 ![The original field blocking the highlighted test value](docs/nigeria.png)
 
-[Watch the 2-minute walkthrough](https://darkfallx.github.io/Ghost-Applicant/demo.html) · [Mobile screenshot](docs/mobile.png) · [After the fix](docs/repaired.png)
+[Watch the 2-minute walkthrough](https://ghost-applicant.vercel.app/demo.html) · [Mobile screenshot](docs/mobile.png) · [After the fix](docs/repaired.png)
 
 ## Try it
 
-[Launch Ghost Applicant](https://darkfallx.github.io/Ghost-Applicant/) in a modern browser. For an offline copy, download [the single HTML file](https://github.com/darkfallX/Ghost-Applicant/raw/refs/heads/main/docs/index.html) and open it locally. It runs offline with no account, API key or server. To build it from source, use Node 22.12+ and npm.
+[Launch Ghost Applicant](https://ghost-applicant.vercel.app/) in a modern browser. For an offline copy, download [the single HTML file](https://github.com/darkfallX/Ghost-Applicant/raw/refs/heads/main/docs/index.html) and open it locally. It runs offline with no account, API key or server. To build it from source, use Node 22.12+ and npm.
 
 ```sh
 npm ci
@@ -16,7 +16,7 @@ npm run build
 npm run preview
 ```
 
-Open the local URL printed by Vite or open `dist/index.html` directly. Use `npm run dev` for development. For static hosting, publish the contents of `dist`. All images, fonts and model data are embedded.
+Open the local URL printed by Vite or open `dist/index.html` directly. Use `npm run dev` for development. Vercel publishes `dist` from `main`. The app embeds the images, fonts and model in `index.html`. The build copies the walkthrough, MP4 and captions from `docs` alongside it. [GitHub Pages](https://darkfallx.github.io/Ghost-Applicant/) serves the backup from `docs`.
 
 1. Keep **Nigeria · CGPA example** selected and choose **Run simulation**. Inspect 4.72 and the stated upper limit.
 2. Choose **Preview fix**. The preview preserves the original settings and tests the same grades against a proposed local field. **Original** restores the earlier view.
