@@ -1,6 +1,8 @@
-import scenarios from './scenarios.json' with { type: 'json' }
+import development from './scenarios.json' with { type: 'json' }
+import challenge from './challenge.json' with { type: 'json' }
 import { readRule } from '../src/engine.js'
 
+const scenarios = process.argv.includes('--challenge') ? challenge : development
 const summary = { cases: scenarios.length, exact: 0, reviewed: 0, missed: 0, unsafe: 0 }
 for (const [kind, policy, lo, hi] of scenarios) {
   const result = readRule({ kind, policy })
