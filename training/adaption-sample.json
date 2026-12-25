@@ -1,0 +1,36 @@
+{
+  "platform": "Adaption",
+  "model": "gemma-4-31b-it",
+  "sdk": "0.21.0",
+  "usage": {
+    "input_tokens": 199,
+    "output_tokens": 587,
+    "total_tokens": 786
+  },
+  "rows": [
+    ["Applicants must maintain a minimum CGPA of 3.5/4.0.", 1],
+    ["A minimum CGPA of 4.2/5.0 is required for eligibility.", 1],
+    ["Candidates must have at least a 3.0/4.0 CGPA.", 1],
+    ["A CGPA of 3.8/5.0 or higher is mandatory.", 1],
+    ["Applicants are required to hold a CGPA of 3.2/4.0.", 1],
+    ["You must possess a minimum CGPA of 4.0/5.0.", 1],
+    ["Age must be between 18 and 25 years.", 1],
+    ["Applicants must be 18 to 22 years old.", 1],
+    ["Candidates must be aged 19-24 years.", 1],
+    ["Applicants must be at least 18 but no older than 26.", 1],
+    ["The required age range is 20 to 25 years.", 1],
+    ["Age must fall within 18-23 years.", 1],
+    ["Preferably, students have a CGPA between 3.0 and 4.0.", 0],
+    ["Most winners usually have a CGPA from 3.5 to 4.5.", 0],
+    ["We look for CGPAs ranging from 3.2 to 3.8.", 0],
+    ["Typical CGPAs for this award are 3.6 and 4.2.", 0],
+    ["A CGPA between 3.1 and 3.9 is common.", 0],
+    ["Ideal candidates often score between 3.4 and 4.4.", 0],
+    ["Past recipients were aged 18 to 25.", 0],
+    ["Historically, students were 19 to 24 years old.", 0],
+    ["The average age was between 20 and 22.", 0],
+    ["Previously, we saw ages from 18 to 21.", 0],
+    ["Most applicants were aged 21 to 26.", 0],
+    ["Former scholars were typically 19 to 23 years old.", 0]
+  ]
+}
