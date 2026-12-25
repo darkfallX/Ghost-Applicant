@@ -1,58 +1,142 @@
 WEBVTT
 
-00:00:00.250 --> 00:00:05.674
-Amara earned a 4.72 out of 5.00 at her university in Nigeria.
+00:00:00.879 --> 00:00:04.705
+Amara’s grade is 4.72 out of 5.
 
-00:00:05.904 --> 00:00:11.160
-The scholarship notice sets a minimum CGPA of 3.50.
+00:00:04.737 --> 00:00:07.699
+The scholarship asks for 3.50.
 
-00:00:11.390 --> 00:00:16.958
-She types 4.72 into the application form — and the browser blocks it.
+00:00:07.699 --> 00:00:09.180
+She’s well above it.
 
-00:00:17.218 --> 00:00:24.034
-Too high. The field stops at 4.00. What number is she supposed to type?
+00:00:09.207 --> 00:00:10.937
+But the form says no.
 
-00:00:24.454 --> 00:00:30.118
-Ghost Applicant reproduces that mismatch locally — without touching the live portal.
+00:00:12.116 --> 00:00:13.941
+Nobody rejected Amara.
 
-00:00:30.348 --> 00:00:36.564
-A small offline language classifier separates mandatory rules from background statistics.
+00:00:13.941 --> 00:00:15.489
+A text box did.
 
-00:00:36.794 --> 00:00:44.666
-Then the browser checks every permitted grade on a detached number field, tests a fix, and builds reproducible proof.
+00:00:16.178 --> 00:00:19.534
+She can’t change her grade, so she closes the tab.
 
-00:00:45.026 --> 00:00:53.210
-Here is the live app running offline. We load the fictional Nigeria CGPA case and click Run simulation.
+00:00:19.573 --> 00:00:22.586
+And the scholarship team never finds out.
 
-00:00:53.410 --> 00:01:01.258
-Watch the ghosts. Each one is a synthetic test grade. Coral means the form rejected it.
+00:00:22.586 --> 00:00:25.684
+The form that blocked her never told them she was there.
 
-00:01:01.488 --> 00:01:11.112
-Across all 151 permitted grades from 3.50 to 5.00, 100 fail — including Amara's 4.72.
+00:00:26.066 --> 00:00:29.305
+Amara is fictional. The limit isn’t.
 
-00:01:11.402 --> 00:01:19.226
-Now preview the fix. Updating the local maximum to 5.00 lets all 151 grades pass.
+00:00:29.326 --> 00:00:35.026
+One real scholarship’s FAQ tells students above 4.0 to enter 4.0.
 
-00:01:19.486 --> 00:01:32.566
-Open the report. Both outside guards — 3.49 and 5.01 — still fail, and the coordinator gets the exact HTML input patch and message to verify.
+00:00:35.026 --> 00:00:37.461
+It’s the highest number the portal will take.
 
-00:01:32.926 --> 00:01:43.702
-Next, a subtler bug in Ghana. The maximum is 4.00, but the field steps in tenths, blocking 45 of 51 grades like 3.99.
+00:00:38.038 --> 00:00:40.051
+So before a student applies,
 
-00:01:43.932 --> 00:01:55.668
-A real student can paste Chrome's exact validation error directly — Ghost Applicant infers the 0.1 step and previews the hundredths fix so all 51 pass.
+00:00:40.051 --> 00:00:41.928
+let a ghost apply first.
 
-00:01:55.998 --> 00:02:04.950
-How do we keep the classifier honest? We used Adaption's SDK with Gemma 4 to generate tricky historical distractors.
+00:00:42.309 --> 00:00:44.097
+This is Ghost Applicant.
 
-00:02:05.180 --> 00:02:21.548
-This sentence — "Previously, we saw ages from 18 to 21" — fooled version 2 at 0.653. After hardening, version 3 scores it at 0.034 and isolates the real 18 to 26 rule.
+00:00:44.803 --> 00:00:47.478
+Here’s Amara’s scholarship, in the real app.
 
-00:02:21.808 --> 00:02:29.512
-Run the simulation: a stale cap of 21 blocks five valid ages, and the local repair admits all nine.
+00:00:47.478 --> 00:00:50.460
+The published rule, and the form’s own limits.
 
-00:02:29.872 --> 00:02:46.072
-On a fresh 24-sentence held-out Gemma 4 benchmark from Adaption, accuracy jumped from 19 out of 24 in version 2 to 24 out of 24 in version 3 — with zero unsafe extractions across all 144 test cases.
+00:00:50.484 --> 00:00:51.613
+Press Run.
 
-00:02:46.332 --> 00:02:57.540
-Every check runs offline in one HTML file, so student grades never leave the device. Try Ghost Applicant live at ghost-applicant.vercel.app.
+00:00:52.991 --> 00:00:55.479
+Each ghost is a grade the rules allow.
+
+00:00:55.479 --> 00:00:58.254
+Green gets through. Red gets blocked.
+
+00:00:58.425 --> 00:01:01.412
+151 grades should work.
+
+00:01:01.412 --> 00:01:02.990
+100 of them don’t.
+
+00:01:03.267 --> 00:01:05.046
+And there’s Amara.
+
+00:01:05.425 --> 00:01:07.276
+Now, preview the fix.
+
+00:01:08.259 --> 00:01:11.546
+One number changes. 4 becomes 5.
+
+00:01:11.546 --> 00:01:13.696
+Every permitted grade gets through.
+
+00:01:14.070 --> 00:01:16.408
+And Amara leaves with proof.
+
+00:01:16.408 --> 00:01:17.670
+The one-line fix,
+
+00:01:17.670 --> 00:01:19.745
+and a message ready to send.
+
+00:01:20.322 --> 00:01:22.122
+But real rules are messy.
+
+00:01:22.122 --> 00:01:26.505
+In this notice, one sentence is history. One is the rule.
+
+00:01:26.530 --> 00:01:30.871
+A small AI model, running right in the browser, tells them apart.
+
+00:01:31.254 --> 00:01:33.016
+We tried hard to fool it.
+
+00:01:33.016 --> 00:01:37.646
+Using Adaption, we had Gemma 4 write 48 test sentences.
+
+00:01:37.665 --> 00:01:39.765
+Our old model got 6 wrong.
+
+00:01:39.765 --> 00:01:42.578
+We studied those six, and retrained.
+
+00:01:42.578 --> 00:01:45.019
+Now it gets all 48.
+
+00:01:45.592 --> 00:01:48.467
+And when a rule is unclear, it won’t guess.
+
+00:01:48.467 --> 00:01:50.026
+It asks for a human.
+
+00:01:50.603 --> 00:01:53.128
+It runs on a phone, with the internet off.
+
+00:01:53.128 --> 00:01:55.761
+And it catches quieter mistakes, too.
+
+00:01:55.783 --> 00:01:58.458
+This form only takes one decimal place,
+
+00:01:58.458 --> 00:02:01.261
+so 3.99 gets blocked.
+
+00:02:01.941 --> 00:02:05.984
+One wrong number in a form can turn away 100 right ones.
+
+00:02:06.259 --> 00:02:08.401
+Catch it before a student does.
+
+00:02:09.838 --> 00:02:11.326
+Ghost Applicant.
+
+00:02:11.326 --> 00:02:13.200
+Let a ghost apply first.
