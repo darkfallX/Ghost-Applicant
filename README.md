@@ -6,7 +6,7 @@ A student in Lagos has a 4.72 CGPA out of 5.00. The scholarship says 3.50 or hig
 
 ## Try it
 
-Open **Ghost-Applicant.html** from the release folder in a modern browser. It runs offline with no account, API key or server. To build it from source, use Node 22.12+ and npm.
+[Launch Ghost Applicant](https://darkfallx.github.io/Ghost-Applicant/) in a modern browser. For an offline copy, download [the single HTML file](https://github.com/darkfallX/Ghost-Applicant/raw/refs/heads/main/docs/index.html) and open it locally. It runs offline with no account, API key or server. To build it from source, use Node 22.12+ and npm.
 
 ```sh
 npm ci
@@ -47,13 +47,26 @@ The browser uses its native `checkValidity()` result. The field bounds in the sa
 
 ## Small offline AI model
 
-The application bundles a logistic regression classifier trained on 384 synthetic clauses with binary unigram and bigram features. It ranks individual sentences as requirements versus context. Numeric extraction, handling of exceptions, testing and reporting are separate deterministic functions. The **Local AI** line opens a review of the chosen wording. The app declines unclear inputs when it cannot isolate a supported rule.
+The browser runs a logistic regression classifier trained on 622 synthetic English examples. It uses 1,457 binary features drawn from one-, two- and three-word sequences. Numeric literals map to a common token so a high GPA doesn't make a sentence more likely to be a requirement. The **Local AI** button shows the selected quote, any excluded background, the model score and the 0.55 threshold. The score describes wording, never an applicant's chances.
 
-The classifier alone classified **17 of 20** held-out synthetic development sentences correctly at a 0.55 cutoff. It missed two requirements about an age bracket and maintaining a GPA, and treated one preference as binding. The parser separately screens for preference wording. This small check measures sentence classification only. It cannot establish accuracy on real scholarship notices. Training uses scikit-learn locally. There is no remote inference or sponsor fine-tune.
+Separate checks look for unsupported alternatives, missing scales and incompatible units. The parser handles inclusive and strict bounds independently. For example, “over 18 and no older than 30” starts at 19. The model has no authority to change a form, grade or application.
+
+### Reproducible checks
+
+| Synthetic set | Original at [192e7a2](https://github.com/darkfallX/Ghost-Applicant/tree/192e7a2) | Current |
+|---|---:|---:|
+| Requirement vs background, development | 17/20 | 20/20 |
+| Exact range or appropriate review, development | 31/48 | 48/48 |
+| Additional cases written after the changes | 17/24 | 24/24 |
+
+On the development set the original pipeline returned eight incorrect ranges and declined nine supported rules. The revised pipeline returned the expected range for 24 notices and stopped on 24. The additional set contains 12 of each. A successful extraction must return both endpoints and a quote from the input. These checks were written for this project, include related phrasings and were never independently validated. They measure the combined classifier and parser except in the first row. They cannot estimate accuracy on real applications.
+
+Run `node training/compare.js` in a full clone to test both versions on the same cases. The public app needs no credentials. The optional [Adaption evaluation workflow](training/ADAPTION.md) exercises unfamiliar wording without ever uploading applicant input.
 
 ```sh
 npm test
-node training/evaluate.js
+npm run evaluate
+node training/benchmark.js --challenge
 # Optional model reproduction with Python 3.11+
 python -m pip install -r training/requirements.txt
 python training/train.py
