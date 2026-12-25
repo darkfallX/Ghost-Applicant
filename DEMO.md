@@ -1,57 +1,43 @@
 # Ghost Applicant walkthrough
 
-[Watch the public video](https://ghost-applicant.vercel.app/demo.html) · [Download the MP4](https://ghost-applicant.vercel.app/demo.mp4) · [Captions](docs/demo.vtt)
+[Watch the 3-minute walkthrough](https://ghost-applicant.vercel.app/demo.html) · [Download the MP4](https://ghost-applicant.vercel.app/demo.mp4) · [Captions](docs/demo.vtt)
 
 Backup links on GitHub Pages · [Simulator](https://darkfallx.github.io/Ghost-Applicant/) · [Walkthrough](https://darkfallx.github.io/Ghost-Applicant/demo.html)
 
-## Reproduce the result
+## Reproduce every demo beat
 
-1. Open [the simulator](https://ghost-applicant.vercel.app/). Keep **Nigeria · CGPA**. After the page loads, you can disconnect from the network.
-2. Select **Run simulation**. With a cap of 4.00, the field rejects 4.72. Check 151 tested, 51 passed, 100 blocked. Select the highlighted ghost or the arrow beside the explanation.
-3. Select **Preview fix**. All 151 now pass. Open **Report** to check both outside values and download the evidence.
-4. Select **Matching limits** and open **Local AI**. The minimum is 3.50 even though the historical average is 4.80. Add “unless exempt” to the minimum and confirm that the checker pauses.
-5. Select **Ghana · GPA**. The incorrect increment blocks 45 of 51 grades. Replay with hundredths to repair the field.
+1. Open [the simulator](https://ghost-applicant.vercel.app/). Keep **Nigeria · CGPA example** selected (you can disconnect from Wi-Fi after load).
+2. Click **Run simulation**. With a form cap of `4.00`, `4.72` is blocked (**151 tested, 51 passed, 100 blocked**).
+3. Click **Preview fix**. All **151 pass**. Open **Report** to verify both outside guards (`3.49` and `5.01` still fail), copy the **Suggested HTML field** (`<input type="number" min="3.50" max="5.00" step="0.01">`), or download the full evidence bundle.
+4. Select **Ghana · GPA example**. Click **Run simulation** (`step="0.1"` blocks 45 of 51 grades like `3.99`). Click **Paste error or HTML → Use sample** to see Chrome's real `stepMismatch` error (`"The two nearest valid values are 3.9 and 4."`) parsed directly, then preview the hundredths fix so all 51 pass.
+5. Select **Adaption · Age history example** and click **Local AI**. Inspect how **Gemma 4 via Adaption** generated the historical trap (`"Previously, we saw ages from 18 to 21."`), how `v2` misread it at `0.653`, and how Adaption-hardened `v3` scores it at **`0.034`** while isolating the real `18 to 26` rule (`0.998`). Run the simulation (`5 of 9` ages blocked at `max="21"`) and preview the repair (`9 of 9` pass).
 
-The demo uses fictional inputs and a screen recording of the application running offline in Chrome. Narration is AI-generated. If the network fails, open `docs/index.html` and `docs/demo.mp4` locally. No sign-in is needed.
+The walkthrough uses fictional scholarship examples and captures the real application running offline in Chrome. Narration is generated with neural TTS (`en-US-AriaNeural`) over an original synthesized score. If the network fails, open `docs/index.html` and `docs/demo.mp4` locally.
 
-## Additional live example
+## Transcript (2 min 59 sec)
 
-The **Adaption · Age history** example was added after recording. Select it and open **Local AI**. The first sentence scored above the local requirement threshold, but the word “Previously” signals historical data. The second sentence sets an age range of 18–26. Run the simulation to see age 24 blocked by a maximum of 21. Preview the fix to admit all nine ages. The two sentences came from a real [Adaption evaluation](training/ADAPTION.md), and replay needs no login.
+### 0:00 · Act 1: Amara's 4.72 blocked at 4.00
 
-## Narration
+Amara earned a 4.72 out of 5.00 at her university in Nigeria. The scholarship notice sets a minimum CGPA of 3.50. She types 4.72 into the application form — and the browser blocks it. Too high. The field stops at 4.00. What number is she supposed to type?
 
-### 0:00 · Amara’s grade
+### 0:24 · Act 2: How Ghost Applicant works offline
 
-Amara earned 4.72 out of 5. So why does a scholarship form tell her that her grade is too high? In this fictional example from Nigeria, the notice sets a minimum of 3.50. But the form stops at 4.
+Ghost Applicant reproduces that mismatch locally — without touching the live portal. A small offline language classifier separates mandatory rules from background statistics. Then the browser checks every permitted grade on a detached number field, tests a fix, and builds reproducible proof.
 
-### 0:20 · Simulating the field
+### 0:45 · Act 3A: Nigeria 5.0 CGPA, Preview fix & HTML patch
 
-Ghost Applicant lets Amara reproduce the problem without submitting an application. Watch the ghosts. Each one represents a test value. Red means the field rejected it. Select Amara’s grade. There’s the error. It exceeds the form’s maximum.
+Here is the live app running offline. We load the fictional Nigeria CGPA case and click Run simulation. Watch the ghosts. Each one is a synthetic test grade. Coral means the form rejected it. Across all 151 permitted grades from 3.50 to 5.00, 100 fail — including Amara's 4.72.
 
-### 0:40 · Counting every grade
+Now preview the fix. Updating the local maximum to 5.00 lets all 151 grades pass. Open the report. Both outside guards — 3.49 and 5.01 — still fail, and the coordinator gets the exact HTML input patch and message to verify.
 
-The screen shows 50 examples. Behind them, the browser checks every hundredth on the published scale. 100 of the 151 permitted grades fail.
+### 1:33 · Act 3B: Ghana step bug & real Chrome error paste
 
-### 0:53 · Testing the repair
+Next, a subtler bug in Ghana. The maximum is 4.00, but the field steps in tenths, blocking 45 of 51 grades like 3.99. A real student can paste Chrome's exact validation error directly — Ghost Applicant infers the 0.1 step and previews the hundredths fix so all 51 pass.
 
-Now preview the fix. Change the maximum to 5 and run the same checks again. All the permitted grades pass, including Amara’s.
+### 1:56 · Act 3C: Adaption Gemma 4 adversarial red-teaming
 
-### 1:04 · Evidence for the provider
+How do we keep the classifier honest? We used Adaption's SDK with Gemma 4 to generate tricky historical distractors. This sentence — "Previously, we saw ages from 18 to 21" — fooled version 2 at 0.653. After hardening, version 3 scores it at 0.034 and isolates the real 18 to 26 rule. Run the simulation: a stale cap of 21 blocks five valid ages, and the local repair admits all nine.
 
-And look inside the report. 3.49 and 5.01 still fail. She can send the provider a reproducible test without sending a transcript.
+### 2:30 · Act 4: Reproducible benchmark proof & privacy close
 
-### 1:18 · Reading a rule
-
-How does it know which numbers matter? Look at this second notice. Last year’s average is higher than the minimum. A small language classifier separates the two. You can inspect the sentence it chose and check the range yourself.
-
-### 1:35 · Checking exceptions
-
-Add an exception and the checker pauses for human review.
-
-### 1:41 · A second example in Ghana
-
-Here’s a subtler bug in Ghana. The maximum is right, but the field only accepts tenths. So a grade of 3.99 gets blocked. Allow hundredths and it passes.
-
-### 1:55 · Privacy and next steps
-
-All of this runs on the device. Grades stay private and the real portal stays untouched. Ghost Applicant gives students evidence and gives providers a way to test the fix.
+On a fresh 24-sentence held-out Gemma 4 benchmark from Adaption, accuracy jumped from 19 out of 24 in version 2 to 24 out of 24 in version 3 — with zero unsafe extractions across all 144 test cases. Every check runs offline in one HTML file, so student grades never leave the device. Try Ghost Applicant live at ghost-applicant.vercel.app.

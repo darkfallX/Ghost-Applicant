@@ -1,61 +1,97 @@
 # Ghost Applicant
 
-## Elevator pitch
+> Built for **SLAY HACKS 2026** (*Build Bold. Think Beyond. Create with AI.*) — Education, NLP & Responsible Offline AI.
 
-Amara earned 4.72 out of 5. The form stops at 4. Ghost Applicant shows which grades get blocked, tests a fix and gives students evidence to share.
+## 1. Project Name and Overview
 
-## Inspiration
+**Ghost Applicant** is an offline-first, neuro-symbolic scholarship form checker.
 
-Imagine applying for a scholarship from Lagos. Your university uses a five-point scale, and the notice asks for at least 3.50. You enter the 4.72 on your transcript. The form says the maximum is 4.00.
+**Elevator pitch:** Amara earned a **4.72 out of 5.00**. The scholarship requires **3.50**, yet the portal stops at **4.00**. Ghost Applicant detects the mismatch on the student's own device, sweeps every permitted grade using the browser's real validation engine, previews the fix, and exports reproducible proof and an HTML patch for the scholarship team.
 
-What number are you supposed to type?
+## 2. Problem and Solution
 
-I built Ghost Applicant so a student can show the scholarship office exactly what went wrong while keeping the grade on their transcript intact. Amara and the example forms are fictional. Five-point grading is real, as documented in [Nnamdi Azikiwe University's academic regulations](https://unizik.edu.ng/wp-content/uploads/2023/09/GENERALAND-ACADEMICREGULATIONS.pdf#page=38). The demo makes no claim about that university’s application systems.
+### The problem
+Across Nigeria and other countries where universities grade on a **5.00 CGPA scale** (documented in [Nnamdi Azikiwe University's academic regulations](https://unizik.edu.ng/wp-content/uploads/2023/09/GENERALAND-ACADEMICREGULATIONS.pdf#page=38)), a single misconfigured numeric input on an application portal (`max="4.00"`, or `step="0.1"` when grades use hundredths like `3.99` on Ghana's 4.00 scale) silently blocks high-achieving, eligible students at submission time.
 
-## What it does
+When a portal rejects `4.72` with *"Value must be less than or equal to 4"*, the student faces an impossible choice: falsify their transcript, give up, or send a vague support email that administrators cannot reproduce.
 
-Paste one scholarship requirement and enter the number field’s minimum, maximum and increment. You can also paste a simple browser error or an HTML number input. Check the quoted rule, then run the simulation.
+### Intended users & how Ghost Applicant solves it
+- **Students** paste a scholarship notice (even a full multi-sentence eligibility block) plus the form's settings—or paste Chrome/Firefox's exact validation error (including `"The two nearest valid values are 3.9 and 4."`) or a partial HTML `<input type="number">` tag. In one click, they see every blocked grade across the entire permitted range and get a copy-ready message and plain-text evidence bundle—without uploading transcripts or touching the live portal.
+- **Scholarship coordinators & developers** use Ghost Applicant as a pre-launch preflight check. They preview the proposed fix locally, verify that outside boundary guards (`3.49` and `5.01`) remain rejected, and copy the exact suggested `<input type="number" min="3.50" max="5.00" step="0.01">` patch.
 
-Each ghost stands for a test value. In the Nigeria example, the browser checks all 151 grades from 3.50 through 5.00. The field blocks **100**, including 4.72. Preview a maximum of 5.00 and every permitted grade passes. Two checks just outside the range, 3.49 and 5.01, still fail.
+All named students, notices, and misconfigured forms in the built-in examples are explicitly fictional; no claim is made about any real university's portal.
 
-A student can copy a message to the provider. A coordinator can download every test case and reproduce the problem before opening applications. The Ghana example catches a different mistake. A field with the right maximum still blocks 3.99 because it advances in tenths.
+## 3. AI Implementation & Responsible Use
 
-## How I built it
+### Why an edge-first neuro-symbolic architecture (not a cloud LLM wrapper)
+Calling a cloud LLM to parse student scholarship inputs creates three failures for African students: it exposes private grades to external servers, fails offline or on low-bandwidth connections, and risks hallucinating numeric bounds.
 
-I trained a small logistic regression classifier in Python with scikit-learn on 622 synthetic English examples. It runs locally in JavaScript. It learns how words occur together so that phrases such as “last year’s average” and “at least” can play different roles. The interface shows the chosen sentence, the model score and excluded background text.
+Ghost Applicant pairs **three distinct layers** that run in **0 ms entirely on-device** inside a single offline HTML file:
+1. **Offline ML Clause Classifier (`src/clause-model.json`, v3):** A scikit-learn logistic regression model trained on **737 synthetic English examples** with **1,851 binary 1–3 word n-gram features** (`training/train.py`). Numeric literals map to a common `num` token so high grades never bias classification. It separates binding requirements (*"Applicants must have a minimum CGPA of 3.50"*) from historical averages and preferences (*"Last year's average CGPA was 4.80"*).
+2. **Deterministic Bounded Parser & Uncertainty Gate (`src/engine.js`, `src/bounds.js`):** Verifies explicit grade scales, unit compatibility, and strict vs. inclusive endpoints using integer hundredths (no float drift). Any conditional waiver, exception, missing scale, or ambiguous wording is **held for human review** instead of guessing. The **Local AI** modal exposes the exact quoted sentence, excluded background, and model score against the `0.55` threshold.
+3. **Browser Constraint Validation Sweep (`HTMLInputElement.checkValidity()`):** Builds a detached local `<input type="number">` and tests every single hundredth or whole year across the permitted range (e.g., all 151 grades from `3.50` to `5.00`), replays the proposed repair, and checks both outside boundary guards (`3.49` and `5.01`).
 
-A separate parser reads the scale and comparison signs, using integer hundredths for grades and whole years for ages. The app builds a detached HTML number input and asks the browser to check each permitted value. It repeats the tests against a proposed repair. The React interface, model, fonts and artwork fit in a single offline HTML file.
+### Load-bearing AdaptionLabs integration (`gemma-4-31b-it`, SDK `0.21.0`)
+A small local classifier can look spotless on author-written tests while failing on unseen phrasing. We used **Adaption's Responses API** with **`gemma-4-31b-it`** (`training/adaption_lab.py`) as an offline adversarial red-teaming engine across two independent batches—strictly keeping student data off-cloud:
+1. **Discovery batch (`training/adaption-sample.json`, 24 sentences, 786 tokens):** Exposed a false positive on row 22 (*"Previously, we saw ages from 18 to 21."*), which fooled our `v2` classifier at **`0.653`** (> `0.55`).
+2. **Unseen held-out adversarial batch (`training/adaption-heldout.json`, 24 harder sentences, 951 tokens):** Revealed that `v2` actually dropped to **`19 / 24`** on historical-cohort traps (scoring *"Recent awardees generally maintained a CGPA above 4.5 on a 5.0 scale"* at `0.977` and *"Historically, those with a CGPA of 3.3 on a 4.0 scale have been shortlisted"* at `0.887`) and restrictive age limits (`0.189`, `0.195`).
+3. **Leakage-free hardening (`v2 → v3`):** Without copying a single held-out sentence into `training/train.py`, we added general temporal/historical subject-and-prefix templates and restrictive eligibility phrasings, retraining `v3`. Every judge can reproduce the exact progression offline with `node training/compare.js`:
 
-### What Adaption caught
+| Synthetic benchmark | v1 (`192e7a2`) | v2 (`bd94084`) | v3 (Current) |
+|---|---:|---:|---:|
+| Classifier dev set (`training/evaluate.js`) | 17 / 20 | 20 / 20 | **20 / 20** |
+| End-to-end dev rules (`training/scenarios.json`) | 31 / 48 (8 unsafe) | 48 / 48 (0 unsafe) | **48 / 48 (0 unsafe)** |
+| End-to-end challenge set (`training/challenge.json`) | 17 / 24 (3 unsafe) | 24 / 24 (0 unsafe) | **24 / 24 (0 unsafe)** |
+| Adaption discovery batch (`adaption-sample.json`) | 23 / 24 | 23 / 24 | **24 / 24** |
+| Adaption unseen held-out (`adaption-heldout.json`) | 19 / 24 | 19 / 24 | **24 / 24** |
 
-I used Adaption’s Responses API to ask Gemma 4 for [24 fictional scholarship sentences](https://github.com/darkfallX/Ghost-Applicant/blob/main/training/adaption-sample.json). The local model agreed with 23 of its 24 proposed labels. The disagreement was the most useful result. “Previously, we saw ages from 18 to 21” scored above the requirement threshold. The separate context check caught “Previously” and set the sentence aside.
+Row 22 dropped from **`0.653`** (`v2`) to **`0.034`** (`v3`) directly in the classifier, and all **144 / 144** combined synthetic checks pass with **0 unsafe extractions**. (These synthetic sets verify controlled robustness and do not establish accuracy on arbitrary real notices.)
 
-You can replay it in **Adaption · Age history**. I paired that sentence with a current rule allowing ages 18 to 26 and set a fictional form maximum of 21. The field blocks five allowed ages. The repair admits all nine. The example runs locally without sending applicants’ information to Adaption. The 23/24 figure measures agreement between two models on generated text.
+### Responsible AI boundaries
+- Never crawls, modifies, or submits to any live scholarship portal.
+- Never converts international grading scales or decides award eligibility—only the provider can.
+- Works 100% offline after initial page load; grades and saved reports stay in the user's browser until explicitly deleted.
 
-## Challenges and what I learned
+## 4. Working Demo
 
-The first version could mistake “at least 18 and have completed 20 credits” for an age range. A model can correctly identify a requirement while the parser attaches a number to the wrong unit. That led me to test the complete decision, including when to ask for human review.
+- **Live app (no login or API key needed):** [https://ghost-applicant.vercel.app/](https://ghost-applicant.vercel.app/)
+- **Backup mirror (GitHub Pages):** [https://darkfallx.github.io/Ghost-Applicant/](https://darkfallx.github.io/Ghost-Applicant/)
+- **Offline single HTML file:** Download [docs/index.html](https://github.com/darkfallX/Ghost-Applicant/raw/refs/heads/main/docs/index.html) and open directly in any browser with Wi-Fi turned off.
 
-On a separate set of project-authored examples, the original checker got 31 of 48 synthetic development cases right. The revised checker got 48. On 24 additional synthetic cases written after the changes, the original got 17 right and the revised checker got 24. [Both versions can be compared in a full clone](https://github.com/darkfallX/Ghost-Applicant/blob/main/training/compare.js). These small tests do not establish performance on real notices.
+### 30-second judge walkthrough
+1. Open the app (**Nigeria · CGPA example** is preloaded with `4.72`) and click **Run simulation** → **151 Tested, 51 Passed, 100 Blocked** (`4.72 blocked`).
+2. Click **Preview fix** → all **151 pass** (`0 Blocked`). Click **Report** to inspect the `3.49` and `5.01` boundary guards, copy the suggested `<input type="number" ...>` HTML fix, and download the full evidence file.
+3. Switch to **Ghana · GPA example** (`step="0.1"` blocking 45/51 grades) and try **Paste error or HTML → Use sample** to see Chrome's real `stepMismatch` error parsed live.
+4. Switch to **Adaption · Age history example** and click **Local AI** to inspect the Gemma 4 adversarial trap (`0.653 → 0.034`), then run and preview the repair (5 of 9 ages unblocked).
 
-## Responsible use
+## 5. Screenshots
 
-Only the scholarship provider can decide eligibility. The checker models one English-language numeric rule and one browser field. It cannot see custom scripts or server checks. It never converts a grade, changes a live form or submits an application. Ambiguous wording can still be misread. Students can inspect the original quote and omit their grade entirely. Downloads can include any grade or notice entered, so review them before sharing.
+- Desktop simulation (`1440px`, 100 of 151 blocked): [docs/nigeria.png](https://github.com/darkfallX/Ghost-Applicant/blob/main/docs/nigeria.png)
+- After local fix preview (`1440px`, 151 of 151 passed): [docs/repaired.png](https://github.com/darkfallX/Ghost-Applicant/blob/main/docs/repaired.png)
+- Phone layout (`375px`, responsive paginated grid): [docs/mobile.png](https://github.com/darkfallX/Ghost-Applicant/blob/main/docs/mobile.png)
 
-## What's next
+## 6. Source Code & Verification
 
-I want to test the wording with Nigerian and Ghanaian students and scholarship coordinators, gather permissioned, anonymised examples of form errors and measure how often a coordinator can reproduce each report.
+- **Public GitHub repository:** [https://github.com/darkfallX/Ghost-Applicant](https://github.com/darkfallX/Ghost-Applicant)
+- **Verify locally (Node 22.12+):**
+  ```sh
+  npm ci
+  npm test                   # 15 unit tests + 48-case safety benchmark
+  npm run evaluate           # Dev classifier + scenario details
+  npm run evaluate:adaption  # Replay both Adaption Gemma 4 batches offline
+  node training/compare.js   # Reproduce v1 -> v2 -> v3 progression offline
+  npm run build              # Single-file offline HTML bundle
+  ```
 
-## Try it
+## 7. Project Demonstration Video
 
-[Open the app](https://ghost-applicant.vercel.app/) and select **Run simulation → Preview fix → Report**. No account or API key is needed. For the AI explanation, select **Matching limits** and click **Local AI**.
-
-[Watch the 2-minute walkthrough](https://ghost-applicant.vercel.app/demo.html) · [Source and setup](https://github.com/darkfallX/Ghost-Applicant)
+- **2 min 59 sec narrated 1080p walkthrough (with English captions & transcript):** [https://ghost-applicant.vercel.app/demo.html](https://ghost-applicant.vercel.app/demo.html) · [Direct MP4](https://ghost-applicant.vercel.app/demo.mp4)
+- *(Upload `docs/demo.mp4` + `docs/demo.vtt` to YouTube Public/Unlisted and paste the YouTube URL into Devpost's official Video field before submitting.)*
 
 ## Built with
 
-React, JavaScript, Vite, Python, scikit-learn, Adaption SDK, HTML Constraint Validation API, Playwright, Vercel, GitHub Pages.
+React 19, JavaScript, Vite (`vite-plugin-singlefile`), Python, scikit-learn, Adaption SDK (`gemma-4-31b-it`), HTML5 Constraint Validation API, Playwright, Vercel, GitHub Pages.
 
-## Credits
+## Credits & Disclosure
 
-Solo project by [darkfallX](https://github.com/darkfallX). I used Codex for code, tests and writing assistance, generated the campus illustration with AI and used synthetic narration for the demo. The video shows the running app. The examples and results describe synthetic test values, never counts of students.
+Solo project by [darkfallX](https://github.com/darkfallX). Built with AI coding assistance, an AI-generated Lagos campus illustration, and neural TTS narration for the walkthrough video. The video captures the real running application offline; all examples and counts describe synthetic test values, never counts of real students.

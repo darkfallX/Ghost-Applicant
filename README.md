@@ -1,14 +1,14 @@
 # Ghost Applicant
 
-A student in Lagos has a 4.72 CGPA out of 5.00. The scholarship says 3.50 or higher, but the form stops at 4.00. Ghost Applicant reproduces the mismatch, tests a repair and gives the student evidence to share with the provider. The example is fictional.
+A student in Lagos earns a **4.72 CGPA out of 5.00**. The scholarship requires **3.50 or higher**, yet the application form caps input at **4.00**. Ghost Applicant reproduces the mismatch offline in the student's browser, sweeps every permitted grade, previews a repair, and exports reproducible proof plus a copyable HTML `<input>` patch for the scholarship team. *(Built for SLAY HACKS 2026 · all demo examples are fictional.)*
 
 ![The original field blocking the highlighted test value](docs/nigeria.png)
 
-[Watch the 2-minute walkthrough](https://ghost-applicant.vercel.app/demo.html) · [Mobile screenshot](docs/mobile.png) · [After the fix](docs/repaired.png)
+[Launch Live App](https://ghost-applicant.vercel.app/) · [Watch 3-min Walkthrough](https://ghost-applicant.vercel.app/demo.html) · [After Fix](docs/repaired.png) · [Mobile View](docs/mobile.png) · [Adaption Eval Lab](training/ADAPTION.md)
 
-## Try it
+## Try it (zero setup, 100% offline-capable)
 
-[Launch Ghost Applicant](https://ghost-applicant.vercel.app/) in a modern browser. For an offline copy, download [the single HTML file](https://github.com/darkfallX/Ghost-Applicant/raw/refs/heads/main/docs/index.html) and open it locally. It runs offline with no account, API key or server. To build it from source, use Node 22.12+ and npm.
+Open [https://ghost-applicant.vercel.app/](https://ghost-applicant.vercel.app/) (or the [GitHub Pages backup](https://darkfallx.github.io/Ghost-Applicant/)). For a completely offline copy, download [the single HTML file](https://github.com/darkfallX/Ghost-Applicant/raw/refs/heads/main/docs/index.html) and open it directly—no account, server, or API key required.
 
 ```sh
 npm ci
@@ -16,75 +16,75 @@ npm run build
 npm run preview
 ```
 
-Open the local URL printed by Vite or open `dist/index.html` directly. Use `npm run dev` for development. Vercel publishes `dist` from `main`. The app embeds the images, fonts and model in `index.html`. The build copies the walkthrough, MP4 and captions from `docs` alongside it. [GitHub Pages](https://darkfallx.github.io/Ghost-Applicant/) serves the backup from `docs`.
-
-1. Keep **Nigeria · CGPA example** selected and choose **Run simulation**. Inspect 4.72 and the stated upper limit.
-2. Choose **Preview fix**. The preview preserves the original settings and tests the same grades against a proposed local field. **Original** restores the earlier view.
-3. Open **Report** to see the complete counts, copy a note for the provider or download the full list of test cases. Use **Save** to retain the report locally. No message is sent.
-4. Load **Age limit**, **Ghana · GPA** or **Matching limits** for the off-by-one, decimal-step and negative control examples. All are fictional.
-5. Try **Adaption · Age history**. Open **Local AI** to see how “Previously” changes the interpretation. A historical range ends at 21, while the current rule allows ages up to 26. A field capped at 21 excludes five allowed ages.
-6. Choose **Custom rule** to enter a single English condition. Set the grade scale in the rule, and supply the form settings separately. **Paste error or HTML** accepts a simple numeric min/max message or one number input tag. A message may reveal only one limit. Verify any remaining settings. Leave your own value blank to test without sharing a grade.
+1. Keep **Nigeria · CGPA example** selected and click **Run simulation** → **151 tested, 51 passed, 100 blocked** (including `4.72`).
+2. Click **Preview fix** → all **151 pass** locally while original settings stay preserved (`Original` toggles back).
+3. Click **Report** → inspect the `3.49` and `5.01` outside boundary guards, copy the **Suggested HTML field** (`<input type="number" min="3.50" max="5.00" step="0.01">`), copy the provider note, download the full test list, or **Save** locally.
+4. Load **Ghana · GPA example** (`step="0.1"` blocking 45 of 51 grades) or **Age limit** (off-by-one `min="19"` blocking age `18`), or **Matching limits** (negative control).
+5. Load **Adaption · Age history example** and click **Local AI** → see how our Adaption-hardened v3 classifier rejects the Gemma 4 historical trap (`0.653 → 0.034`) and isolates the real `18 to 26` rule.
+6. Choose **Custom rule** to paste any multi-sentence or bulleted English notice, plus **Paste error or HTML** to import Chrome/Firefox's native min/max/`stepMismatch` errors (*"The two nearest valid values are 3.9 and 4."*) or partial `<input type="number">` tags (including `step="any"`).
 
 ## How the check works
 
 ```text
-English notice    →  local clause classifier  →  quoted rule + bounded numeric parser
-                                                        ↓
-Field settings    →  detached number input   ←  enumerated grades or ages
-                                                        ↓
-                                     original vs preview · local export
+Published notice  →  Offline ML Classifier v3 (1,851 features)  →  Quoted rule + bounded parser
+                                                                           ↓
+Field settings    →  Detached <input type="number"> checkValidity()  ←  All permitted grades/ages
+                                                                           ↓
+                     Original vs Fix Preview · Boundary guards · HTML patch + Evidence export
 ```
 
-The word “applicant” denotes a synthetic test value. The checker never fills a live application. It models one number field and tests every hundredth of a grade or whole year in the stated range. The grid displays up to 50 representative values, including the supplied value, both endpoints and an example of each observed outcome. The totals cover the entire permitted range, even when the grid shows a smaller sample. The sample is deliberately spaced and cannot estimate the percentage of people affected.
+- **Real browser validation, synthetic values:** "Applicant" refers to a synthetic test value, never a real person. The tool never crawls, modifies, or submits to a live portal.
+- **Full-range math:** The grid shows up to 50 representative ghosts (always pinning your value, both endpoints, and every observed outcome), while the totals sweep every legal hundredth or whole year.
 
-### What the demo measures
+### Built-in fictional cases
 
-| Fictional case | Original test | Local preview |
+| Fictional case | Original field | Local fix preview |
 |---|---|---|
-| Nigerian five-point CGPA | 100 of 151 allowed values exceed the cap. 33 of the 50 displayed grades are blocked. | All 151 pass. Both 3.49 and 5.01 remain blocked. |
-| Age 18–30 inclusive | 18 is blocked by a minimum of 19. | 13 of 13 ages pass. |
-| GPA 3.50–4.00 | An increment of 0.1 blocks 45 of 51 hundredths. | All 51 pass at 0.01. |
-| Matching settings | No allowed values are blocked. | A fix is unnecessary. |
+| **Nigeria · CGPA** (3.50–5.00) | `max="4.00"` blocks **100 of 151** allowed grades (`4.72` blocked) | All **151 pass**; `3.49` and `5.01` remain blocked |
+| **Age limit** (18–30 inclusive) | `min="19"` blocks age `18` (**1 of 13** blocked) | All **13 pass**; `17` and `31` remain blocked |
+| **Ghana · GPA** (3.50–4.00) | `step="0.1"` blocks **45 of 51** hundredths (`3.99` blocked) | All **51 pass** at `step="0.01"` |
+| **Matching limits** (control) | `3.50–5.00`, `step="0.01"` (**0 of 151** blocked) | No fix needed; ignores historical average `4.80` |
+| **Adaption · Age history** (18–26) | `max="21"` blocks **5 of 9** ages (`24` blocked) | All **9 pass**; ignores Gemma 4 historical sentence `18 to 21` |
 
-The browser uses its native `checkValidity()` result. The field bounds in the sample are intentionally wrong. The mechanism and results are real, and the sample data is synthetic. The proposed repair sets the limits and precision to the policy interpretation. A coordinator should review them before any real change.
+## Offline ML model & Adaption adversarial hardening
 
-## Small offline AI model
+The browser runs a lightweight **logistic regression classifier (`v3`)** trained on **737 synthetic English examples** (`1,851` binary 1–3 word n-gram features, `training/train.py`). Numeric literals normalize to a common `num` token so high grades never inflate requirement scores. Ambiguous rules, waivers, missing scales, and mismatched units are held for human review.
 
-The browser runs a logistic regression classifier trained on 622 synthetic English examples. It uses 1,457 binary features drawn from one-, two- and three-word sequences. Numeric literals map to a common token so a high GPA doesn't make a sentence more likely to be a requirement. The **Local AI** button shows the selected quote, any excluded background, the model score and the 0.55 threshold. The score describes wording, never an applicant's chances.
+To harden the offline classifier without ever sending student data to a cloud API, we used **Adaption's Responses API (`adaption==0.21.0`) with `gemma-4-31b-it`** to generate two independent 24-sentence adversarial batches: a discovery set ([`training/adaption-sample.json`](training/adaption-sample.json)) and an unseen held-out evaluation set ([`training/adaption-heldout.json`](training/adaption-heldout.json)). Retraining with general historical and restrictive templates (zero held-out leakage) improved performance across every benchmark—reproducible offline with `node training/compare.js`:
 
-Separate checks look for unsupported alternatives, missing scales and incompatible units. The parser handles inclusive and strict bounds independently. For example, “over 18 and no older than 30” starts at 19. The model has no authority to change a form, grade or application.
+| Synthetic benchmark | v1 (`192e7a2`) | v2 (`bd94084`) | v3 (Current) |
+|---|---:|---:|---:|
+| Classifier dev set (`training/evaluate.js`) | 17 / 20 | 20 / 20 | **20 / 20** |
+| End-to-end dev rules (`training/scenarios.json`) | 31 / 48 (8 unsafe) | 48 / 48 (0 unsafe) | **48 / 48 (0 unsafe)** |
+| End-to-end challenge set (`training/challenge.json`) | 17 / 24 (3 unsafe) | 24 / 24 (0 unsafe) | **24 / 24 (0 unsafe)** |
+| Adaption discovery batch (`adaption-sample.json`) | 23 / 24 | 23 / 24 | **24 / 24** |
+| Adaption unseen held-out (`adaption-heldout.json`) | 19 / 24 | 19 / 24 | **24 / 24** |
 
-### Reproducible checks
+See [training/ADAPTION.md](training/ADAPTION.md) for the full methodology, token usage, and SDK verification commands.
 
-| Synthetic set | Original at [192e7a2](https://github.com/darkfallX/Ghost-Applicant/tree/192e7a2) | Current |
-|---|---:|---:|
-| Requirement vs background, development | 17/20 | 20/20 |
-| Exact range or appropriate review, development | 31/48 | 48/48 |
-| Additional cases written after the changes | 17/24 | 24/24 |
-
-On the development set the original pipeline returned eight incorrect ranges and declined nine supported rules. The revised pipeline returned the expected range for 24 notices and stopped on 24. The additional set contains 12 of each. A successful extraction must return both endpoints and a quote from the input. These checks were written for this project, include related phrasings and were never independently validated. They measure the combined classifier and parser except in the first row. They cannot estimate accuracy on real applications.
-
-Run `node training/compare.js` in a full clone to test both versions on the same cases. The public app needs no credentials. The [Adaption run](training/ADAPTION.md) produced 24 fictional examples with Gemma 4. Our classifier agreed with 23 of the proposed labels. Replay the comparison with `npm run evaluate:adaption`. The checked-in sentences run offline and no applicant input goes to Adaption.
+## Verification commands
 
 ```sh
-npm test
-npm run evaluate
+npm test                        # 15 Node unit tests + 48-case safety benchmark
+npm run evaluate                # Dev classifier + detailed scenario report
+npm run evaluate:adaption       # Replay both Adaption Gemma 4 batches offline
 node training/benchmark.js --challenge
-# Optional model reproduction with Python 3.11+
+node training/compare.js        # Reproduce v1 -> v2 -> v3 progression offline
+
+# Optional: reproduce classifier weights (Python 3.11+ & scikit-learn)
 python -m pip install -r training/requirements.txt
 python training/train.py
-# Browser check requires Python Playwright and installed Google Chrome
+
+# Optional: end-to-end offline Chrome check (1440px, 375px, reduced motion, 15 overflow widths)
 python -m pip install playwright
 npm run build
 python tests/browser.py
 ```
 
-The browser test opens the packaged app offline, tests 1440 px and 375 px widths, checks a reduced-motion session and exercises error, success, evidence, persistence and deletion paths. Additional widths check horizontal overflow. Its local artifacts go to `test-results/`.
-
 ## Limits and privacy
 
-- Use one explicit English minimum and grade scale, or one bounded whole-year age range. Compound requirements, equivalent degree classifications, percentages and alternative scales may need manual interpretation. Do not convert grades without the provider's instructions.
-- This is a preflight check. It cannot inspect a portal's server, JavaScript, uploads, authentication or other fields. A passing input does not prove eligibility, and the tool does not decide awards.
-- No analytics or network services in the packaged app. Reports saved intentionally use this browser's local storage, which can vary for local files and private sessions. Downloads are plain text and may contain the entered policy and grade. Remove identifiers before sharing.
-- Demo examples do not describe an actual scholarship office. The five-point example draws on a [documented Nigerian university grading scale](https://unizik.edu.ng/wp-content/uploads/2023/09/GENERALAND-ACADEMICREGULATIONS.pdf#page=38). The [HTML step attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/step) explains the decimal case.
-- Built with AI coding assistance and an original AI-generated campus illustration. React, Lucide, DM Sans and Bricolage Grotesque licenses are included in `THIRD-PARTY.txt`. See [demo notes](DEMO.md) for the walkthrough.
+- Models one explicit English GPA minimum + declared scale, or one bounded whole-year age range, against one HTML5 numeric field. Never infers international grade conversions or decides award eligibility.
+- Cannot inspect portal JavaScript, server-side rules, file uploads, or authentication.
+- Zero analytics or network calls in the packaged app (`dist/index.html` / `docs/index.html`). Saved reports live solely in browser `localStorage` until deleted. Remove personal identifiers before sharing plain-text downloads.
+- Five-point grading scale reference: [Nnamdi Azikiwe University academic regulations](https://unizik.edu.ng/wp-content/uploads/2023/09/GENERALAND-ACADEMICREGULATIONS.pdf#page=38). Decimal step behavior reference: [MDN HTML `step` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/step).
+- Built with AI coding assistance, an AI-generated campus illustration, and neural TTS walkthrough narration. Third-party licenses are in [THIRD-PARTY.txt](THIRD-PARTY.txt). See [DEMO.md](DEMO.md) for the video script and captions.

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ghost Applicant · 2-minute walkthrough</title>
-  <meta name="description" content="See how an incorrect form maximum blocks a 4.72 CGPA and how to test a repair.">
+  <title>Ghost Applicant · 3-minute walkthrough</title>
+  <meta name="description" content="See how an incorrect form maximum blocks a 4.72 CGPA, how Adaption red-teaming hardened the offline AI model, and how to export a tested HTML fix.">
   <link rel="icon" href="data:,">
   <style>
     * { box-sizing: border-box }
@@ -16,32 +16,35 @@
     a { color: #006047; font-weight: 650; text-underline-offset: 3px }
     a:focus-visible, summary:focus-visible { outline: 3px solid #008462; outline-offset: 3px }
     video { display: block; width: 100%; aspect-ratio: 16/9; border-radius: 12px; background: #063d2f }
-    details { max-width: 720px }
+    details { max-width: 760px }
     summary { cursor:pointer; font-weight:700 }
     small { display: block; margin-top: 22px }
   </style>
 </head>
 <body>
-  <header><h1>Ghost Applicant</h1><a href="./">Try the checker →</a></header>
+  <header><h1>Ghost Applicant</h1><a href="./">Open the checker</a></header>
   <main>
-    <video controls playsinline preload="metadata" aria-label="Scholarship checker walkthrough with English captions">
+    <video controls playsinline preload="metadata" aria-label="Ghost Applicant walkthrough with English captions">
       <source src="./demo.mp4" type="video/mp4">
       <track kind="captions" srclang="en" label="English" src="./demo.vtt">
       <a href="./demo.mp4">Watch the MP4</a>
     </video>
-    <p>2 min 11 sec · <a href="./demo.mp4" download>Download video</a> · <a href="https://github.com/darkfallX/Ghost-Applicant">Source code</a></p>
+    <p>2 min 59 sec · <a href="./demo.mp4" download>Download video</a> · <a href="https://github.com/darkfallX/Ghost-Applicant">Source code</a></p>
     <details><summary>Read the transcript</summary>
-      <h2>0:00 · Amara’s grade</h2><p>Amara earned 4.72 out of 5. So why does a scholarship form tell her that her grade is too high? In this fictional example from Nigeria, the notice sets a minimum of 3.50. But the form stops at 4.</p>
-      <h2>0:20 · Simulating the field</h2><p>Ghost Applicant lets Amara reproduce the problem without submitting an application. Watch the ghosts. Each one represents a test value. Red means the field rejected it. Select Amara’s grade. There’s the error. It exceeds the form’s maximum.</p>
-      <h2>0:40 · Counting every grade</h2><p>The screen shows 50 examples. Behind them, the browser checks every hundredth on the published scale. 100 of the 151 permitted grades fail.</p>
-      <h2>0:53 · Testing the repair</h2><p>Now preview the fix. Change the maximum to 5 and run the same checks again. All the permitted grades pass, including Amara’s.</p>
-      <h2>1:04 · Evidence for the provider</h2><p>And look inside the report. 3.49 and 5.01 still fail. She can send the provider a reproducible test without sending a transcript.</p>
-      <h2>1:18 · Reading a rule</h2><p>How does it know which numbers matter? Look at this second notice. Last year’s average is higher than the minimum. A small language classifier separates the two. You can inspect the sentence it chose and check the range yourself.</p>
-      <h2>1:35 · Checking exceptions</h2><p>Add an exception and the checker pauses for human review.</p>
-      <h2>1:41 · A second example in Ghana</h2><p>Here’s a subtler bug in Ghana. The maximum is right, but the field only accepts tenths. So a grade of 3.99 gets blocked. Allow hundredths and it passes.</p>
-      <h2>1:55 · Privacy and next steps</h2><p>All of this runs on the device. Grades stay private and the real portal stays untouched. Ghost Applicant gives students evidence and gives providers a way to test the fix.</p>
+      <h2>0:00 · Act 1: Amara’s 4.72 blocked at 4.00</h2>
+      <p>Amara earned a 4.72 out of 5.00 at her university in Nigeria. The scholarship notice sets a minimum CGPA of 3.50. She types 4.72 into the application form — and the browser blocks it. Too high. The field stops at 4.00. What number is she supposed to type?</p>
+      <h2>0:24 · Act 2: Offline neuro-symbolic check</h2>
+      <p>Ghost Applicant reproduces that mismatch locally — without touching the live portal. A small offline language classifier separates mandatory rules from background statistics. Then the browser checks every permitted grade on a detached number field, tests a fix, and builds reproducible proof.</p>
+      <h2>0:45 · Act 3A: Live demo — Nigeria CGPA, fix preview &amp; HTML patch</h2>
+      <p>Here is the live app running offline. We load the fictional Nigeria CGPA case and click Run simulation. Watch the ghosts. Each one is a synthetic test grade. Coral means the form rejected it. Across all 151 permitted grades from 3.50 to 5.00, 100 fail — including Amara’s 4.72. Now preview the fix. Updating the local maximum to 5.00 lets all 151 grades pass. Open the report. Both outside guards — 3.49 and 5.01 — still fail, and the coordinator gets the exact HTML input patch and message to verify.</p>
+      <h2>1:33 · Act 3B: Live demo — Ghana step bug &amp; Chrome error paste</h2>
+      <p>Next, a subtler bug in Ghana. The maximum is 4.00, but the field steps in tenths, blocking 45 of 51 grades like 3.99. A real student can paste Chrome’s exact validation error directly — Ghost Applicant infers the 0.1 step and previews the hundredths fix so all 51 pass.</p>
+      <h2>1:56 · Act 3C: Live demo — Adaption Gemma 4 adversarial red-teaming</h2>
+      <p>How do we keep the classifier honest? We used Adaption’s SDK with Gemma 4 to generate tricky historical distractors. This sentence — “Previously, we saw ages from 18 to 21” — fooled version 2 at 0.653. After hardening, version 3 scores it at 0.034 and isolates the real 18 to 26 rule. Run the simulation: a stale cap of 21 blocks five valid ages, and the local repair admits all nine.</p>
+      <h2>2:30 · Act 4: Reproducible benchmark proof &amp; close</h2>
+      <p>On a fresh 24-sentence held-out Gemma 4 benchmark from Adaption, accuracy jumped from 19 out of 24 in version 2 to 24 out of 24 in version 3 — with zero unsafe extractions across all 144 test cases. Every check runs offline in one HTML file, so student grades never leave the device. Try Ghost Applicant live at ghost-applicant.vercel.app.</p>
     </details>
-    <small>Recorded in Chrome with fictional examples and AI narration. No scholarship portal was contacted.</small>
+    <small>Recorded offline in Chrome with fictional scholarship examples, original synthesized score, and neural TTS narration. No scholarship portal was contacted.</small>
   </main>
 </body>
 </html>
