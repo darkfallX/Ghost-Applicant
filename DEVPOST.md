@@ -34,8 +34,8 @@ Ghost Applicant pairs **three distinct layers** that run in **0 ms entirely on-d
 ### Load-bearing AdaptionLabs integration (`gemma-4-31b-it`, SDK `0.21.0`)
 A small local classifier can look spotless on author-written tests while failing on unseen phrasing. We used **Adaption's Responses API** with **`gemma-4-31b-it`** (`training/adaption_lab.py`) as an offline adversarial red-teaming engine across two independent batches—strictly keeping student data off-cloud:
 1. **Discovery batch (`training/adaption-sample.json`, 24 sentences, 786 tokens):** Exposed a false positive on row 22 (*"Previously, we saw ages from 18 to 21."*), which fooled our `v2` classifier at **`0.653`** (> `0.55`).
-2. **Unseen held-out adversarial batch (`training/adaption-heldout.json`, 24 harder sentences, 951 tokens):** Revealed that `v2` actually dropped to **`19 / 24`** on historical-cohort traps (scoring *"Recent awardees generally maintained a CGPA above 4.5 on a 5.0 scale"* at `0.977` and *"Historically, those with a CGPA of 3.3 on a 4.0 scale have been shortlisted"* at `0.887`) and restrictive age limits (`0.189`, `0.195`).
-3. **Leakage-free hardening (`v2 → v3`):** Without copying a single held-out sentence into `training/train.py`, we added general temporal/historical subject-and-prefix templates and restrictive eligibility phrasings, retraining `v3`. Every judge can reproduce the exact progression offline with `node training/compare.js`:
+2. **Harder second batch, new to `v2` (`training/adaption-heldout.json`, 24 harder sentences, 951 tokens):** Showed that `v2` dropped to **`19 / 24`** on historical-cohort traps (scoring *"Recent awardees generally maintained a CGPA above 4.5 on a 5.0 scale"* at `0.977` and *"Historically, those with a CGPA of 3.3 on a 4.0 scale have been shortlisted"* at `0.887`) and restrictive age limits (`0.189`, `0.195`).
+3. **Hardening (`v2 → v3`):** Those misses guided the fix. Without copying any Adaption sentence into `training/train.py`, we added general temporal/historical subject-and-prefix templates and restrictive eligibility phrasings, retraining `v3`. Because `v3` was tuned after seeing the misses, its `24 / 24` is a regression check and not an unseen-data score. Every judge can reproduce the exact progression offline with `node training/compare.js`:
 
 | Synthetic benchmark | v1 (`192e7a2`) | v2 (`bd94084`) | v3 (Current) |
 |---|---:|---:|---:|
@@ -43,7 +43,7 @@ A small local classifier can look spotless on author-written tests while failing
 | End-to-end dev rules (`training/scenarios.json`) | 31 / 48 (8 unsafe) | 48 / 48 (0 unsafe) | **48 / 48 (0 unsafe)** |
 | End-to-end challenge set (`training/challenge.json`) | 17 / 24 (3 unsafe) | 24 / 24 (0 unsafe) | **24 / 24 (0 unsafe)** |
 | Adaption discovery batch (`adaption-sample.json`) | 23 / 24 | 23 / 24 | **24 / 24** |
-| Adaption unseen held-out (`adaption-heldout.json`) | 19 / 24 | 19 / 24 | **24 / 24** |
+| Adaption second batch (`adaption-heldout.json`), regression check | 19 / 24 | 19 / 24 | **24 / 24** |
 
 Row 22 dropped from **`0.653`** (`v2`) to **`0.034`** (`v3`) directly in the classifier, and all **144 / 144** combined synthetic checks pass with **0 unsafe extractions**. (These synthetic sets verify controlled robustness and do not establish accuracy on arbitrary real notices.)
 
@@ -85,7 +85,7 @@ Row 22 dropped from **`0.653`** (`v2`) to **`0.034`** (`v3`) directly in the cla
 
 ## 7. Project Demonstration Video
 
-- **2 min 59 sec narrated 1080p walkthrough (with English captions & transcript):** [https://ghost-applicant.vercel.app/demo.html](https://ghost-applicant.vercel.app/demo.html) · [Direct MP4](https://ghost-applicant.vercel.app/demo.mp4)
+- **2 min 17 sec narrated 1080p demo video (with English captions & transcript):** [https://ghost-applicant.vercel.app/demo.html](https://ghost-applicant.vercel.app/demo.html) · [Direct MP4](https://ghost-applicant.vercel.app/demo.mp4)
 - *(Upload `docs/demo.mp4` + `docs/demo.vtt` to YouTube Public/Unlisted and paste the YouTube URL into Devpost's official Video field before submitting.)*
 
 ## Built with
@@ -94,4 +94,4 @@ React 19, JavaScript, Vite (`vite-plugin-singlefile`), Python, scikit-learn, Ada
 
 ## Credits & Disclosure
 
-Solo project by [darkfallX](https://github.com/darkfallX). Built with AI coding assistance, an AI-generated Lagos campus illustration, and neural TTS narration for the walkthrough video. The video captures the real running application offline; all examples and counts describe synthetic test values, never counts of real students.
+Solo project by [darkfallX](https://github.com/darkfallX). Built with AI coding assistance, an AI-generated Lagos campus illustration, and an AI voice in the demo video. The video captures the real running application offline; all examples and counts describe synthetic test values, never counts of real students.
