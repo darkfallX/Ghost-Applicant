@@ -26,13 +26,17 @@ I trained a small logistic regression classifier in Python with scikit-learn on 
 
 A separate parser reads the scale and comparison signs, using integer hundredths for grades and whole years for ages. The app builds a detached HTML number input and asks the browser to check each permitted value. It repeats the tests against a proposed repair. The React interface, model, fonts and artwork fit in a single offline HTML file.
 
-I also built an optional evaluation tool with the Adaption Python SDK. It requests fictional examples from Gemma 4, validates the response and compares suggested labels with the local classifier. I tested the SDK request and response path with an offline HTTP fixture. The reported results below use project-authored examples. No student input goes to Adaption.
+### What Adaption caught
+
+I used Adaption’s Responses API to ask Gemma 4 for [24 fictional scholarship sentences](https://github.com/darkfallX/Ghost-Applicant/blob/main/training/adaption-sample.json). The local model agreed with 23 of its 24 proposed labels. The disagreement was the most useful result. “Previously, we saw ages from 18 to 21” scored above the requirement threshold. The separate context check caught “Previously” and set the sentence aside.
+
+You can replay it in **Adaption · Age history**. I paired that sentence with a current rule allowing ages 18 to 26 and set a fictional form maximum of 21. The field blocks five allowed ages. The repair admits all nine. The example runs locally without sending applicants’ information to Adaption. The 23/24 figure measures agreement between two models on generated text.
 
 ## Challenges and what I learned
 
 The first version could mistake “at least 18 and have completed 20 credits” for an age range. A model can correctly identify a requirement while the parser attaches a number to the wrong unit. That led me to test the complete decision, including when to ask for human review.
 
-The original checker got 31 of 48 synthetic development cases right. The revised checker got 48. On 24 additional synthetic cases written after the changes, the original got 17 right and the revised checker got 24. [Both versions can be compared in a full clone](https://github.com/darkfallX/Ghost-Applicant/blob/main/training/compare.js). These small tests do not establish performance on real notices.
+On a separate set of project-authored examples, the original checker got 31 of 48 synthetic development cases right. The revised checker got 48. On 24 additional synthetic cases written after the changes, the original got 17 right and the revised checker got 24. [Both versions can be compared in a full clone](https://github.com/darkfallX/Ghost-Applicant/blob/main/training/compare.js). These small tests do not establish performance on real notices.
 
 ## Responsible use
 

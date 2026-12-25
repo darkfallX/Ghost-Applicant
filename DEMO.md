@@ -12,6 +12,10 @@
 
 The demo uses fictional inputs and a screen recording of the application running offline in Chrome. Narration is AI-generated. If the network fails, open `docs/index.html` and `docs/demo.mp4` locally. No sign-in is needed.
 
+## Additional live example
+
+The **Adaption · Age history** example was added after recording. Select it and open **Local AI**. The first sentence scored above the local requirement threshold, but the word “Previously” signals historical data. The second sentence sets an age range of 18–26. Run the simulation to see age 24 blocked by a maximum of 21. Preview the fix to admit all nine ages. The two sentences came from a real [Adaption evaluation](training/ADAPTION.md), and replay needs no login.
+
 ## Narration
 
 ### 0:00 · Amara’s grade

@@ -22,7 +22,8 @@ Open the local URL printed by Vite or open `dist/index.html` directly. Use `npm 
 2. Choose **Preview fix**. The preview preserves the original settings and tests the same grades against a proposed local field. **Original** restores the earlier view.
 3. Open **Report** to see the complete counts, copy a note for the provider or download the full list of test cases. Use **Save** to retain the report locally. No message is sent.
 4. Load **Age limit**, **Ghana · GPA** or **Matching limits** for the off-by-one, decimal-step and negative control examples. All are fictional.
-5. Choose **Custom rule** to enter a single English condition. Set the grade scale in the rule, and supply the form settings separately. **Paste error or HTML** accepts a simple numeric min/max message or one number input tag. A message may reveal only one limit. Verify any remaining settings. Leave your own value blank to test without sharing a grade.
+5. Try **Adaption · Age history**. Open **Local AI** to see how “Previously” changes the interpretation. A historical range ends at 21, while the current rule allows ages up to 26. A field capped at 21 excludes five allowed ages.
+6. Choose **Custom rule** to enter a single English condition. Set the grade scale in the rule, and supply the form settings separately. **Paste error or HTML** accepts a simple numeric min/max message or one number input tag. A message may reveal only one limit. Verify any remaining settings. Leave your own value blank to test without sharing a grade.
 
 ## How the check works
 
@@ -63,7 +64,7 @@ Separate checks look for unsupported alternatives, missing scales and incompatib
 
 On the development set the original pipeline returned eight incorrect ranges and declined nine supported rules. The revised pipeline returned the expected range for 24 notices and stopped on 24. The additional set contains 12 of each. A successful extraction must return both endpoints and a quote from the input. These checks were written for this project, include related phrasings and were never independently validated. They measure the combined classifier and parser except in the first row. They cannot estimate accuracy on real applications.
 
-Run `node training/compare.js` in a full clone to test both versions on the same cases. The public app needs no credentials. The optional [Adaption evaluation workflow](training/ADAPTION.md) exercises unfamiliar wording without ever uploading applicant input.
+Run `node training/compare.js` in a full clone to test both versions on the same cases. The public app needs no credentials. The [Adaption run](training/ADAPTION.md) produced 24 fictional examples with Gemma 4. Our classifier agreed with 23 of the proposed labels. Replay the comparison with `npm run evaluate:adaption`. The checked-in sentences run offline and no applicant input goes to Adaption.
 
 ```sh
 npm test
