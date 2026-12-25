@@ -35,6 +35,7 @@ import campus from './campus.png'
 import Ghost from './Ghost'
 import {
   samples,
+  classify,
   modelInfo,
   readRule,
   validate,
@@ -883,17 +884,31 @@ function App() {
                       ))}
                     </>
                   )}
-                  <p className="fine">
-                    Requirement score {r.confidence.toFixed(2)} out of 1 · threshold{' '}
-                    {modelInfo.threshold}. This score measures how closely the wording resembles a
-                    requirement. It cannot predict eligibility.
-                  </p>
+                  {d.id === 'adaption' && r.ignored?.length > 0 && (
+                    <p>
+                      The historical sentence scored {classify(r.ignored[0]).toFixed(3)}, above the{' '}
+                      {modelInfo.threshold} threshold. “Previously” tells us to ignore that range.
+                    </p>
+                  )}
+                  {d.id !== 'adaption' && (
+                    <p className="fine">
+                      Requirement score {r.confidence.toFixed(3)} out of 1 · threshold{' '}
+                      {modelInfo.threshold}. This score measures how closely the wording resembles a
+                      requirement. It cannot predict eligibility.
+                    </p>
+                  )}
                 </>
               )}
-              <p>
-                The local classifier learned from {modelInfo.samples} synthetic examples. Separate checks
-                verify the scale, comparisons and units. Your notice stays on this device.
-              </p>
+              {d.id === 'adaption' ? (
+                <p className="fine">
+                  Gemma 4 generated both sentences through Adaption. This replay runs on your device.
+                </p>
+              ) : (
+                <p>
+                  The local classifier learned from {modelInfo.samples} synthetic examples. Separate
+                  checks verify the scale, comparisons and units. Your notice stays on this device.
+                </p>
+              )}
               <button className="outline" onClick={close}>
                 Back to setup
               </button>

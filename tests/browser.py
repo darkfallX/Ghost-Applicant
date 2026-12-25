@@ -109,6 +109,21 @@ with sync_playwright() as pw:
      snap('reasoning')
      page.keyboard.press("Escape")
     if sid=='gh': assert 40<loc('.spot.fail').count()<50
+   example.select_option('adaption')
+   assert '18 to 26' in loc('.readout').inner_text()
+   loc('.readout').focus()
+   page.keyboard.press('Enter')
+   assert 'Gemma 4' in loc('dialog').inner_text()
+   assert 'Previously' in loc('dialog blockquote').last.inner_text()
+   page.screenshot(path=out/f'adaption{width}.png')
+   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+   page.keyboard.press("Escape")
+   run()
+   assert loc('.stats strong').all_inner_texts()==['9','4','5']
+   assert '24 blocked' in loc('.finding').inner_text()
+   btn('Preview fix').click()
+   assert loc('.stats strong').all_inner_texts()==['9','9','0']
+   assert '24 passed' in loc('.finding').inner_text()
    example.select_option('custom')
    btn('Run simulation').click()
    loc('[role=alert]').wait_for()

@@ -1,5 +1,12 @@
 import model from './clause-model.json' with { type: 'json' }
 
+import adaption from '../training/adaption-sample.json' with { type: 'json' }
+
+// Pair the historical observation with a separate, current age requirement.
+// Only the sentences came from the generation run. The field is fictional.
+const previousAges = adaption.rows[21][0]
+const currentAges = adaption.rows[9][0]
+
 export const samples = [
   {
     id: 'ng',
@@ -47,6 +54,17 @@ export const samples = [
     step: '0.01',
     policy:
       'Last year’s average CGPA was 4.80. Applicants need a minimum CGPA of 3.50 out of 5.00. Use two decimal places.',
+  },
+  {
+    id: 'adaption',
+    title: 'Adaption · Age history',
+    code: '',
+    kind: 'age',
+    mark: '24',
+    min: '18',
+    max: '21',
+    step: '1',
+    policy: previousAges + ' ' + currentAges,
   },
   {
     id: 'custom',
