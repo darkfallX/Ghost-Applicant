@@ -45,9 +45,9 @@ export function ageBounds(line, nums) {
   const second = between.replace(/\b(?:no|not) (?:more than|older than|over)$/, 'at most')
   const exclusive = /(?:\b(?:over|above|older than|more than|greater than)|(?<![<=>])>)$/.test(first)
   const upperExclusive = /(?:\b(?:under|below|less than|younger than)|<)$/.test(second)
-  const lower = exclusive || /(?:\b(?:at least|minimum age of)|>=|≥)$/.test(first)
+  const lower = exclusive || /(?:\b(?:at least|minimum age of|reached|attained)|>=|≥)$/.test(first)
   const upper =
-    /^(?:years?(?: old| of age)? )?(?:and|but|to) (?:under|below|less than|younger than|at most|not exceeding|[<≤]=?)$/.test(
+    /^(?:years?(?: old| of age)? )?(?:and|but|to) (?:under|below|less than|younger than|at most|not exceed(?:ing)?|[<≤]=?)$/.test(
       second,
     )
   const simple = /^(?:to|through)$/.test(second) || (/\bbetween$/.test(first) && second === 'and')

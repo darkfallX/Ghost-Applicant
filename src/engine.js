@@ -83,6 +83,7 @@ export function classify(text) {
   const words =
     text
       .toLowerCase()
+      .replace(/(\d+(?:\.\d+)?)\+(?!\d)/g, '$1 or higher')
       .replace(/\d+(\.\d+)?/g, ' num ')
       .replace(/\b(?:cgpa|(?:cumulative )?grade point average)\b/g, 'gpa')
       .replace(/>=|≥/g, ' at least ')
@@ -108,24 +109,34 @@ export const fieldName = (d) => (d.kind === 'age' ? 'Age' : /\bcgpa\b/i.test(d.p
 import { gradeBounds, ageBounds } from './bounds.js'
 export const modelInfo = { version: model.version, samples: model.samples, threshold: 0.55 }
 const background =
-  /\b(?:prefer\w*|recommended|typically|usually|average|median|encouraged|optional|not (?:required|mandatory|compulsory)|no (?:minimum|maximum)|desirable|last year|formerly|historically|previous\w*|example|aim for|target|often|advantage|were|had|suggested)\b/i
+  /\b(?:prefer\w*|recommended|typically|usually|generally|average|median|encouraged|optional|not (?:required|mandatory|compulsory)|no (?:minimum|maximum)|desirable|last year|last cohort|formerly|historically|previous\w*|prior|earlier cohorts?|past (?:cycles?|cohorts?|fellows?|recipients?|awardees?)|recent (?:awardees?|recipients?|years?|cohorts?|scholars?)|example|aim for|target|often|advantage|were|had|suggested)\b/i
+const globalException = /\b(?:waiver\w*|waived|exempt\w*|different limits)\b/i
+const conditional =
+  /\b(?:unless|exempt\w*|except\w*|equivalent|waiver\w*|waived|either|if|depending|streams?|otherwise|alternative\w*|different limits|not eligible|ineligible)\b/i
+const ruleModifier =
+  /\b(?:requirements?|conditions?|limits?|thresholds?|criteria|criterion|scales?|grades?|ages?|renewals?|c?gpas?|minimums?|maximums?|streams?)\b/i
 
 export function readRule({ policy, kind }) {
   const age = kind === 'age'
   const subject = age
-    ? /\b(?:age|aged|ages|older|younger|years? old|years? of age|must be (?:over|under|at least|between))\b/i
+    ? /\b(?:age|aged|ages|older|younger|years? old|years? of age|must be (?:over|under|at least|between)|have (?:reached|attained) \d+ years?)\b/i
     : /\b(?:c?gpa|grade point average)\b/i
   if (!policy.trim()) return unresolved('Paste the published requirement first.')
-  if (
-    /\b(?:unless|exempt\w*|except\w*|equivalent|waiver\w*|waived|either|if|depending|streams?|otherwise|alternative\w*|different limits|not eligible|ineligible)\b/i.test(
-      policy,
-    )
-  )
-    return unresolved('Exceptions need human review. Isolate one unconditional rule.')
-  const related = policy
+  const sentences = policy
     .trim()
     .split(/(?<!\d)\.|\.(?!\d)|[!?\n;]/)
-    .map((s) => s.trim())
+    .map((s) => s.replace(/^[\s•·*–—-]+/, '').trim())
+    .filter(Boolean)
+  const hasException = sentences.some(
+    (s) =>
+      globalException.test(s) ||
+      (subject.test(s) && conditional.test(s)) ||
+      (ruleModifier.test(s) &&
+        /\b(?:unless|except\w*|equivalent|alternative\w*|depending|streams?)\b/i.test(s)),
+  )
+  if (hasException)
+    return unresolved('Exceptions need human review. Isolate one unconditional rule.')
+  const related = sentences
     .filter((s) => subject.test(s) && /\d/.test(s))
     .map((text) => ({
       text,
@@ -147,9 +158,10 @@ export function readRule({ policy, kind }) {
   const line = quote
     .toLowerCase()
     .replace(/\s+/g, ' ')
+    .replace(/(\d+(?:\.\d+)?)\+(?!\d)/g, '$1 or higher')
     .replace(/(\d)\s*[–—-]\s*(?=\d)/g, '$1 to ')
   if (
-    /\bor\b(?! (?:higher|more|better|above)\b)|\d,\d|[%#]|(?:[-+−]|\s\.)\s*\d|\bnot\b(?! (?:less than|lower than|older than|over|more than|exceeding))|\b(?:cannot|mustn't|may not|exactly|without)\b/.test(
+    /\bor\b(?! (?:higher|more|better|above)\b)|\d,\d|[%#]|(?:[-+−]|\s\.)\s*\d|\bnot\b(?! (?:less than|lower than|older than|over|more than|exceed(?:ing)?))|\b(?:cannot|mustn't|may not|exactly|without)\b/.test(
       line,
     )
   )
@@ -178,8 +190,10 @@ export function readRule({ policy, kind }) {
 
 export function validate(d, r) {
   if (r.problem) return r.problem
+  const anyStep = d.step?.trim().toLowerCase() === 'any'
   for (const key of ['min', 'max', 'step', 'mark']) {
     if (key === 'mark' && !d.mark) continue
+    if (key === 'step' && anyStep) continue
     if (!digits(d[key]) || (r.unit === 1 && !/^\d+$/.test(d[key])))
       return (
         'Enter ' +
@@ -188,7 +202,7 @@ export function validate(d, r) {
       )
   }
   if (+d.min > +d.max) return 'The form minimum cannot exceed its maximum.'
-  if (+d.step <= 0) return 'The allowed increment must be greater than zero.'
+  if (!anyStep && +d.step <= 0) return 'The allowed increment must be greater than zero.'
   if (d.mark !== '' && (+d.mark * r.unit < r.lo - 1e-6 || +d.mark * r.unit > r.hi + 1e-6))
     return 'Your value is outside the published range. Check the wording, or clear your value to simulate the full range.'
   return ''
@@ -281,21 +295,44 @@ export function parseTag(raw) {
   if (!/^<input\s+[^<>]*>$/i.test(tag)) return null
   const pairs = Array.from(tag.matchAll(/\s([a-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s/>]+))/gi))
   const attrs = Object.fromEntries(pairs.map(([, k, a, b, c]) => [k.toLowerCase(), a ?? b ?? c]))
+  if (attrs.type?.toLowerCase() !== 'number') return null
   for (const k of ['min', 'max', 'step']) if (attrs[k]?.startsWith('.')) attrs[k] = '0' + attrs[k]
-  if (
-    attrs.type?.toLowerCase() !== 'number' ||
-    !digits(attrs.min) ||
-    !digits(attrs.max) ||
-    !digits(attrs.step ?? '1')
-  )
-    return null
-  return { min: attrs.min, max: attrs.max, step: attrs.step ?? '1' }
+  const hasMin = attrs.min !== undefined
+  const hasMax = attrs.max !== undefined
+  const hasStep = attrs.step !== undefined
+  if (!hasMin && !hasMax && !hasStep) return null
+  if (hasMin && !digits(attrs.min)) return null
+  if (hasMax && !digits(attrs.max)) return null
+  const stepRaw = hasStep ? attrs.step.toLowerCase() : '1'
+  if (stepRaw !== 'any' && !digits(stepRaw)) return null
+  return {
+    ...(hasMin ? { min: attrs.min } : {}),
+    ...(hasMax ? { max: attrs.max } : {}),
+    step: stepRaw,
+  }
 }
 
 // An error message reveals a partial constraint. Do not guess the others.
 export function parseMessage(text) {
   const msg = text.trim().toLowerCase()
   if (!msg || msg.length > 500 || /\d,\d|[-−]\d/.test(msg)) return null
+  const nearest = msg.match(/two nearest valid values are (\d+(?:\.\d+)?) and (\d+(?:\.\d+)?)/)
+  if (nearest && digits(nearest[1]) && digits(nearest[2])) {
+    const diff = Math.abs(
+      Math.round(Number(nearest[2]) * 100) - Math.round(Number(nearest[1]) * 100),
+    )
+    if (diff > 0) return { step: String(Number((diff / 100).toFixed(2))) }
+  }
+  const stepMsg = msg.match(
+    /(?:increments? of|multiples? of|step(?: size)?(?: of| is)?)\s*(\d+(?:\.\d+)?)/,
+  )
+  if (
+    stepMsg &&
+    digits(stepMsg[1]) &&
+    Number(stepMsg[1]) > 0 &&
+    (msg.match(/\d+(?:\.\d+)?/g) || []).length === 1
+  )
+    return { step: stepMsg[1] }
   const m = msg.match(
     /(?:less than or equal to|cannot exceed|must not exceed|no more than|at most|maximum(?: allowed)?(?: value| cgpa| gpa| age)?(?: is| of)?|<=|≤)[:\s]*(\d+(?:\.\d+)?)/,
   )

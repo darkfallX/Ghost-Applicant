@@ -91,6 +91,42 @@ test('native error messages supply only the limits they mention', () => {
   assert.deepEqual(parseMessage('Value must be less than or equal to 4.'), { max: '4' })
   assert.deepEqual(parseMessage('Value must be greater than or equal to 18.'), { min: '18' })
   assert.deepEqual(parseMessage('GPA must be between 1.0 and 4.0.'), { min: '1.0', max: '4.0' })
+  assert.deepEqual(
+    parseMessage('Please enter a valid value. The two nearest valid values are 3.9 and 4.'),
+    { step: '0.1' },
+  )
+  assert.deepEqual(
+    parseMessage('Please select a valid value. The two nearest valid values are 3 and 4.'),
+    { step: '1' },
+  )
+  assert.deepEqual(parseMessage('Value must be in increments of 0.05.'), { step: '0.05' })
   assert.equal(parseMessage('Invalid input'), null)
   assert.equal(parseMessage('The value must be less than or equal to -1'), null)
+})
+test('real-world multi-sentence notices, bullet lists, plus notation and partial HTML tags work', () => {
+  const multi = parse(
+    '• Applicants must have a minimum CGPA of 3.50 on a 5.00 scale.\n• If selected, awardees receive a monthly stipend.\n• Incomplete submissions are ineligible.',
+  )
+  assert.equal(multi.lo, 350)
+  assert.equal(multi.hi, 500)
+  assert.equal(multi.quote, 'Applicants must have a minimum CGPA of 3.50 on a 5.00 scale')
+
+  const plus = parse('Candidates need a 3.50+ CGPA on a 5.00 scale.')
+  assert.equal(plus.lo, 350)
+  assert.equal(plus.hi, 500)
+
+  assert.ok(
+    parse('Applicants must have a minimum CGPA of 3.50 on a 5.00 scale. Equivalent scales are accepted.')
+      .problem,
+  )
+  assert.deepEqual(parseTag('<input type="number" max="4" step="0.01">'), {
+    max: '4',
+    step: '0.01',
+  })
+  assert.deepEqual(parseTag('<input type="number" min="3.50" max="5" step="any">'), {
+    min: '3.50',
+    max: '5',
+    step: 'any',
+  })
+  assert.equal(validate({ ...samples[0], step: 'any' }, readRule(samples[0])), '')
 })
