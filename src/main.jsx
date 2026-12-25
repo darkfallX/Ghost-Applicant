@@ -205,7 +205,8 @@ function Simulation({ d, r, entry, busy, active, select, open, replay, save, sav
   const { sim, fixed } = entry || {}
   const items = sim ? (fixed ? sim.after : sim.before) : cohort(r, d.mark).map((value) => ({ value }))
   const count = items.length
-  const rejected = sim ? blocked(items) : 0
+  const sweep = sim ? (fixed ? sim.rerun : sim.full) : []
+  const rejected = blocked(sweep)
   const item = items[active]
   const marked = d.mark !== '' && item && +item.value === +d.mark
   const limits = fixed ? sim.proposed : d
@@ -323,18 +324,21 @@ function Simulation({ d, r, entry, busy, active, select, open, replay, save, sav
           </div>
         )}
       </div>
+      {sim && sweep.length > count && (
+        <p className="sample-size">Showing {count} examples · Totals cover the full range</p>
+      )}
       <div className="stats" aria-live="polite">
         <div>
           <span>
-            <Users /> {sim && sim.full.length > count ? 'Shown' : 'Applicants'}
+            <Users /> {sim ? 'Tested' : 'Examples'}
           </span>
-          <strong>{count}</strong>
+          <strong>{sim ? sweep.length : count}</strong>
         </div>
         <div>
           <span>
             <CheckCircle2 /> Passed
           </span>
-          <strong>{sim ? count - rejected : '–'}</strong>
+          <strong>{sim ? sweep.length - rejected : '–'}</strong>
         </div>
         <div>
           <span>

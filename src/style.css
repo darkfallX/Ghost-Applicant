@@ -609,6 +609,15 @@ input:hover,
   white-space: nowrap;
   z-index: 2;
 }
+.sample-size {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: #48615a;
+}
+.sample-size + .stats {
+  margin-top: 10px;
+}
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

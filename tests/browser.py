@@ -52,6 +52,7 @@ with sync_playwright() as pw:
    btn('Run simulation').click()
    if width==1440: print('Loading:',loc('.status').inner_text(),flush=True)
    loc('.finding').wait_for()
+   assert loc('.stats strong').all_inner_texts()==['151','51','100']
    snap('rejected')
    print(width, 'original', loc('.stats').inner_text(), loc('.finding').inner_text(),flush=True)
    assert loc('.spot.fail').count()==33 and '4.72 blocked' in loc('.finding').inner_text()
@@ -61,6 +62,7 @@ with sync_playwright() as pw:
    btn('Close').click()
    btn('Preview fix').click()
    assert loc('.spot.pass').count()==50 and '4.72 passed' in loc('.finding').inner_text()
+   assert loc('.stats strong').all_inner_texts()==['151','151','0']
    snap('fixed')
    btn('Original').click()
    btn('Preview fix').click()
@@ -98,7 +100,14 @@ with sync_playwright() as pw:
      assert loc('.spot.fail').count()==1 and '18 blocked' in loc('.finding').inner_text()
      btn('Preview fix').click()
      assert loc('.spot.pass').count()==13
-    if sid=='ok': assert loc('.spot.pass').count()==50
+    if sid=='ok':
+     assert loc('.spot.pass').count()==50
+     loc('.readout').click()
+     text('Background only').wait_for()
+     assert '4.80' in loc('dialog blockquote').last.inner_text()
+     assert '3.50' in loc('dialog blockquote').first.inner_text()
+     snap('reasoning')
+     page.keyboard.press("Escape")
     if sid=='gh': assert 40<loc('.spot.fail').count()<50
    example.select_option('custom')
    btn('Run simulation').click()

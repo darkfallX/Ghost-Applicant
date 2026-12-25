@@ -32,7 +32,7 @@ Field settings    →  detached number input   ←  enumerated grades or ages
                                      original vs preview · local export
 ```
 
-The word “applicant” denotes a synthetic test value. The checker never fills a live application. It models one number field and tests every hundredth of a grade or whole year in the stated range. The grid displays up to 50 representative values, including the supplied value, both endpoints and an example of each observed outcome. The displayed counts describe that grid. Use the report for exhaustive counts. The sample is deliberately spaced and cannot estimate the percentage of people affected.
+The word “applicant” denotes a synthetic test value. The checker never fills a live application. It models one number field and tests every hundredth of a grade or whole year in the stated range. The grid displays up to 50 representative values, including the supplied value, both endpoints and an example of each observed outcome. The totals cover the entire permitted range, even when the grid shows a smaller sample. The sample is deliberately spaced and cannot estimate the percentage of people affected.
 
 ### What the demo measures
 
