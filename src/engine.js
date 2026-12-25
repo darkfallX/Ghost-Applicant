@@ -66,9 +66,17 @@ export function classify(text) {
     text
       .toLowerCase()
       .replace(/\d+(\.\d+)?/g, ' num ')
-      .replace(/\bcgpa\b/g, 'gpa')
+      .replace(/\b(?:cgpa|(?:cumulative )?grade point average)\b/g, 'gpa')
+      .replace(/>=|≥/g, ' at least ')
+      .replace(/<=|≤/g, ' at most ')
+      .replace(/>/g, ' above ')
+      .replace(/</g, ' below ')
       .match(/[a-z]+/g) || []
-  const terms = new Set([...words, ...words.slice(1).map((w, i) => words[i] + ' ' + w)])
+  const terms = new Set(words)
+  for (let i = 1; i < words.length; i++) {
+    terms.add(words[i - 1] + ' ' + words[i])
+    if (i > 1) terms.add(words.slice(i - 2, i + 1).join(' '))
+  }
   let score = model.bias
   for (const term of terms) if (Object.hasOwn(model.weights, term)) score += model.weights[term]
   return 1 / (1 + Math.exp(-score))
