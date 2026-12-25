@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "test": "node --test tests/*.test.js",
+    "test": "node --test tests/*.test.js && node training/benchmark.js --check",
+    "evaluate": "node training/evaluate.js && node training/benchmark.js --details",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1"
   },

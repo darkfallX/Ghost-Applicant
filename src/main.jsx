@@ -35,6 +35,7 @@ import campus from './campus.png'
 import Ghost from './Ghost'
 import {
   samples,
+  modelInfo,
   readRule,
   validate,
   cohort,
@@ -866,15 +867,28 @@ function App() {
                     {r.kind === 'age'
                       ? 'We test whole years.'
                       : 'We test grades in hundredths on the stated scale.'}{' '}
-                    {r.exclusive && 'The lower limit is exclusive.'} Edit the requirement if this
-                    interpretation is wrong.
+                    {r.exclusive && 'The lower limit is exclusive. '}
+                    {r.upperExclusive && 'The upper limit is exclusive. '}
+                    Check this range against the original notice.
+                  </p>
+                  {r.ignored?.length > 0 && (
+                    <>
+                      <h3>Background only</h3>
+                      {r.ignored.map((text, i) => (
+                        <blockquote key={i}>“{text}”</blockquote>
+                      ))}
+                    </>
+                  )}
+                  <p className="fine">
+                    Requirement score {r.confidence.toFixed(2)} out of 1 · threshold{' '}
+                    {modelInfo.threshold}. This score measures how closely the wording resembles a
+                    requirement. It cannot predict eligibility.
                   </p>
                 </>
               )}
               <p>
-                A small on-device AI model trained on 384 synthetic sentences distinguishes requirements
-                from background details. A separate parser reads the numbers. Confirm the wording before
-                sharing any result.
+                The local classifier learned from {modelInfo.samples} synthetic examples. Separate checks
+                verify the scale, comparisons and units. Your notice stays on this device.
               </p>
               <button className="outline" onClick={close}>
                 Back to setup
